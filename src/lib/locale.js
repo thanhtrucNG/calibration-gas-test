@@ -111,7 +111,7 @@ const vi = {
   'Each cylinder comes with its certified gas composition.': 'Mỗi bình đi kèm thành phần khí đã được chứng nhận.',
   'Certified accuracy': 'Độ chính xác được chứng nhận',
   'Mixtures certified to ±2%, prepared within ±10% of target.': 'Hỗn hợp chứng nhận ±2%, pha chế trong ±10% giá trị mục tiêu.',
-  '12-month stability': 'Ổn định 12 tháng',
+  '12-month stability': 'Sử dụng trong 12 tháng',
   'Concentrations stay within specification for 12 months.': 'Nồng độ giữ đúng thông số trong 12 tháng.',
   'Ready-to-use cylinders': 'Bình sẵn sàng sử dụng',
   'Steel or aluminium cylinders from 3 L to 10 L, BS4 valve.': 'Bình thép hoặc nhôm từ 3 L đến 10 L, van BS4.',
@@ -123,7 +123,7 @@ const vi = {
   'Product code': 'Mã sản phẩm',
   'Outright cylinder': 'Outright cylinder', 'Refillable cylinder': 'Refillable cylinder',
   'Skip to order': 'Chuyển đến phần đặt hàng',
-  'Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.': 'Bình khí dành cho kiểm tra và hiệu chuẩn thiết bị đo khí. Linh hoạt theo thành phần, nồng độ và dung tích; hỗ trợ nạp đầy lại khi cần.',
+  'Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.': 'Bình khí dành cho kiểm tra và hiệu chuẩn thiết bị đo khí. Linh hoạt theo thành phần, nồng độ và dung tích; bình có thể nạp đầy lại.',
   'mixtures available': 'hỗn hợp khí', 'cylinder sizes': 'dung tích bình', 'BS4 valve': 'Van BS4', 'supplied': 'đi kèm',
   '12 months': '12 tháng', 'stability / expiry': 'ổn định / hạn dùng', // no-break spaces: wrap only at the slash
   'Not available for this mixture': 'Không có dung tích này cho hỗn hợp đã chọn',
@@ -143,7 +143,7 @@ const vi = {
   'Standard mixture': 'Hỗn hợp tiêu chuẩn', 'Custom mixture': 'Hỗn hợp tùy chỉnh', 'Ref.': 'Mã tham chiếu',
   'Standard mixture loaded. You can change it.': 'Đã chọn hỗn hợp tiêu chuẩn. Bạn có thể điều chỉnh.',
   'Choose your own gases and concentrations': 'Tự chọn loại khí và nồng độ',
-  'gases to mix': 'loại khí để phối', '% vol': '% thể tích',
+  'gases to mix': 'loại khí để phối', 'gases': 'loại khí', '% vol': '% thể tích',
   // Page title and meta description (index.html carries the Vietnamese ones; main.js sets them per language).
   'Calibration Gas for Gas Detectors | Handyman': 'Khí chuẩn cho thiết bị đo khí | Handyman',
   'Certified calibration gas by Handyman: THF/Octane and multi-gas mixtures in 3 L, 8 L and 10 L cylinders, with ±2% certified accuracy. Order online.': 'Khí chuẩn có chứng nhận của Handyman: tự phối hỗn hợp khí hoặc chọn hỗn hợp tiêu chuẩn, bình 3 L, 8 L và 10 L, độ chính xác ±2%. Đặt hàng trực tuyến.',

@@ -36,10 +36,11 @@ export const BALANCE_OTHER = 'other';
 export const BALANCE_TEXT_MAX = 60;
 
 // Every cylinder is refillable. `size` matches products.json `dimensions_display`.
+// Every size comes in carbon steel and aluminium; the material is not selectable for now (2026-12-02).
 export const CYLINDERS = Object.freeze([
-  { size: '3 L', name_en: '3 L carbon steel cylinder', name_vi: 'bình thép carbon 3 L', material_en: 'Carbon steel', material_vi: 'Thép carbon' },
-  { size: '8 L', name_en: '8 L aluminium cylinder', name_vi: 'bình nhôm 8 L', material_en: 'Aluminium', material_vi: 'Nhôm' },
-  { size: '10 L', name_en: '10 L carbon steel cylinder', name_vi: 'bình thép carbon 10 L', material_en: 'Carbon steel', material_vi: 'Thép carbon' },
+  { size: '3 L', name_en: '3 L cylinder', name_vi: 'bình 3 L', material_en: 'Carbon steel or aluminium', material_vi: 'Thép carbon hoặc nhôm' },
+  { size: '8 L', name_en: '8 L cylinder', name_vi: 'bình 8 L', material_en: 'Carbon steel or aluminium', material_vi: 'Thép carbon hoặc nhôm' },
+  { size: '10 L', name_en: '10 L cylinder', name_vi: 'bình 10 L', material_en: 'Carbon steel or aluminium', material_vi: 'Thép carbon hoặc nhôm' },
 ]);
 
 export const MAX_GASES = 10;

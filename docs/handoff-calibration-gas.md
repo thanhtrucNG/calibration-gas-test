@@ -19,6 +19,11 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 
 ## Recent changes — 2026-12-02
 
+### Catalogue restyled to match handyman.vn
+- **Catalogue only** — the landing page keeps its navy/ocean theme.
+- Hull red **#9E160D** (hero overlay, accents, prices), ink #212529, **Oswald** for headings/labels (Google Fonts), square corners, light-grey (#CED4DA) contacts footer. Layout unchanged; the 5-fact strip was removed.
+- Overrides sit at the end of `catalogue/catalogue.css`. PDFs rebuilt, one A4 page each.
+
 ### Footer redesign (cleaner)
 - **Layout:** two columns instead of two stacked rows. Left: company name, tax code, Bộ Công Thương badge. Right: "Liên hệ / Contact" heading over the five links in a 2-column grid, ending on the CONTACT SALES edge.
 - **Sizes:** links 16px with 20px icons (were 18 / 24px); name 16px / 600; tax 14px; badge 44px.
@@ -71,7 +76,7 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 
 ### Hero text
 - **Heading:** "BÌNH KHÍ CHUẨN" / "CALIBRATION GAS CYLINDERS"
-- **Body:** "Bình khí dành cho kiểm tra và hiệu chuẩn thiết bị đo khí. Linh hoạt theo thành phần, nồng độ và dung tích; hỗ trợ nạp đầy lại khi cần." / "Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed."
+- **Body:** "Bình khí dành cho kiểm tra và hiệu chuẩn thiết bị đo khí. Linh hoạt theo thành phần, nồng độ và dung tích; bình có thể nạp đầy lại." / "Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed."
 - The body is capped at 480px so it never runs over the cylinders in the photo.
 
 ### Mixture builder

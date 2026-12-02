@@ -27,16 +27,18 @@ function factIcon(name) {
 function createFacts(products) {
   const sizes = [...new Set(products.map(product => parseFloat(product.dimensions_display)))].sort((a, b) => a - b);
   const facts = [
-    ['flask', String(GASES.length), t('gases to mix')],
+    ['flask', `${GASES.length} ${t('gases')}`, t('gases to mix'), `${GASES.length} ${t('gases to mix')}`],
     ['cylinder', `${sizes.join(' · ')} L`, t('cylinder sizes')],
     ['valve', t('BS4 valve'), t('supplied')],
     ['shield', t('12 months'), t('stability / expiry')],
   ];
   const list = element('ul', 'hero-facts');
-  for (const [name, value, label] of facts) {
+  for (const [name, value, label, spoken = `${value} ${label}`] of facts) {
     const item = element('li', 'hero-fact');
     const text = element('span', 'hero-fact-text');
-    text.append(element('strong', 'hero-fact-value', value), element('span', 'hero-fact-label', label));
+    // Value only on screen (grey labels removed 2026-12-02); the label stays for screen readers.
+    item.setAttribute('aria-label', spoken);
+    text.append(element('strong', 'hero-fact-value', value));
     item.append(factIcon(name), text);
     list.append(item);
   }

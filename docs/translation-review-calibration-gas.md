@@ -22,7 +22,7 @@ Source: `src/lib/locale.js` (UI) and `data-source/calibration-gas.json` (product
 | Feature card | Each cylinder comes with its certified gas composition. | Mỗi bình đi kèm thành phần khí đã được chứng nhận. | — |
 | Feature card | Certified accuracy | Độ chính xác được chứng nhận | — |
 | Feature card | Mixtures certified to ±2%, prepared within ±10% of target. | Hỗn hợp chứng nhận ±2%, pha chế trong ±10% giá trị mục tiêu. | — |
-| Feature card | 12-month stability | Ổn định 12 tháng | — |
+| Feature card | 12-month stability | Sử dụng trong 12 tháng | — |
 | Feature card | Concentrations stay within specification for 12 months. | Nồng độ giữ đúng thông số trong 12 tháng. | — |
 | Feature card | Ready-to-use cylinders | Bình sẵn sàng sử dụng | — |
 | Feature card | Steel or aluminium cylinders from 3 L to 10 L, BS4 valve. | Bình thép hoặc nhôm từ 3 L đến 10 L, van BS4. | — |

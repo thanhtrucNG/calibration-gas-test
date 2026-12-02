@@ -33,20 +33,6 @@ async function build() {
     element('p', 'cat-hero-text', t('Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.')));
   hero.append(heroCopy);
 
-  // Key facts.
-  const facts = element('ul', 'cat-facts');
-  for (const [value, label] of [
-    [String(GASES.length), t('gases to mix')],
-    [CYLINDERS.map(c => parseFloat(c.size)).join(' · ') + ' L', t('cylinder sizes')],
-    [L('±2%', '±2%'), L('certified accuracy', 'độ chính xác chứng nhận')],
-    [t('12 months'), t('stability / expiry')],
-    [t('BS4 valve'), L('refillable cylinders', 'bình nạp lại được')],
-  ]) {
-    const item = element('li', 'cat-fact');
-    item.append(element('strong', '', value), element('span', '', label));
-    facts.append(item);
-  }
-
   // Standard mixtures: the 8 catalogue SKUs with the site's (discounted) prices.
   const standard = element('section', 'cat-block');
   standard.append(element('h2', 'cat-h2', L('Standard mixtures', 'Hỗn hợp tiêu chuẩn')));
@@ -68,7 +54,7 @@ async function build() {
   table.append(body);
   standard.append(table,
     element('p', 'cat-note', L('Prices exclude VAT and shipping. Certificate of Analysis included. Preparation tolerance ±10%, certified accuracy ±2%, stability 12 months.',
-      'Giá chưa gồm VAT và phí vận chuyển. Kèm giấy chứng nhận phân tích. Dung sai pha chế ±10%, độ chính xác chứng nhận ±2%, ổn định 12 tháng.')));
+      'Giá chưa gồm VAT và phí vận chuyển. Kèm giấy chứng nhận phân tích. Dung sai pha chế ±10%, độ chính xác chứng nhận ±2%, sử dụng trong 12 tháng.')));
 
   // Custom mixtures: what the online builder offers.
   const custom = element('section', 'cat-block cat-custom');
@@ -91,12 +77,11 @@ async function build() {
   for (const gas of BALANCE_GASES) balanceList.append(element('li', 'cat-chip', nameOf(gas)));
   balanceList.append(element('li', 'cat-chip', L('Other gas on request', 'Khí khác theo yêu cầu')));
   sideCol.append(balanceList, element('h3', 'cat-h3', L('Cylinders (all refillable)', 'Bình (tất cả nạp lại được)')));
+  // Every size in carbon steel or aluminium; the material is not listed per size for now.
   const cylList = element('ul', 'cat-cyls');
-  for (const cylinder of CYLINDERS) {
-    const item = element('li');
-    item.append(element('strong', '', cylinder.size), ` ${vi ? cylinder.material_vi : cylinder.material_en}`);
-    cylList.append(item);
-  }
+  const sizes = element('li');
+  sizes.append(element('strong', '', CYLINDERS.map(c => c.size).join(' · ')));
+  cylList.append(sizes, element('li', '', vi ? CYLINDERS[0].material_vi : CYLINDERS[0].material_en));
   sideCol.append(cylList);
   columns.append(gasCol, sideCol);
   custom.append(columns);
@@ -104,7 +89,7 @@ async function build() {
   const footer = createFooter();
   footer.classList.add('cat-footer');
   footer.querySelector('.footer-legal')?.remove(); // catalogue keeps contacts only; the full legal footer is for the site
-  sheet.append(header, hero, facts, standard, custom, footer);
+  sheet.append(header, hero, standard, custom, footer);
   document.title = L('Handyman Calibration Gas — Catalogue', 'Khí chuẩn Handyman — Catalogue');
   await document.fonts.ready;
   await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
