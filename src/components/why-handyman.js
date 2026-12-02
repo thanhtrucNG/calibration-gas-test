@@ -10,11 +10,11 @@ import { productProfile } from '../lib/product-profile.js';
 // and `cutout` shows a transparent product shot whole on a soft backdrop.
 // Slogan pictures: not supplied yet (2026-12-02). Add `slogan: '<file>', sloganAlt: '<English slogan>'` to a tile
 // and its slogan layer appears; tiles without one show the photo only.
-// Order: photo 8 and photo 1 were swapped (set 1 ↔ set 3) so no photo is trimmed more than 12% (rule: ≤ 15%).
+// Order: photos 2 and 8 were swapped (set 1 ↔ set 3) so no photo is trimmed more than 2% (rule: ≤ 15%).
 const STORY = [
   { sentence: 'Flexible composition, concentration and size, BS4 valve.', tiles: [
-    { photo: 'cylinder-range.jpg', width: 1406, height: 1119, alt: 'Handyman calibration gas cylinders and regulators' },
-    { photo: 'cylinder-group.webp', width: 1920, height: 1920, alt: 'Handyman calibration gas cylinders in several sizes' },
+    { photo: 'pressure-gauge.jpg', width: 1067, height: 1600, alt: 'Pressure gauge on a gas line' },
+    { photo: 'cylinder-range.jpg', width: 1600, height: 861, alt: 'Handyman calibration gas cylinders and regulators' },
     { photo: 'bump-test-regulator.jpg', width: 576, height: 347, alt: 'Calibration gas regulator connected to a gas detector' },
   ] },
   { sentence: 'Stable for 12 months of use.', tiles: [
@@ -25,7 +25,7 @@ const STORY = [
   { sentence: 'Easy cylinder refills.', tiles: [
     // Transparent cut-out: sits on a soft backdrop instead of a photo background.
     { photo: 'cylinders-cutout.png', width: 1200, height: 645, alt: 'Calibration gas cylinders and regulators', cutout: true },
-    { photo: 'pressure-gauge.jpg', width: 1067, height: 1600, alt: 'Pressure gauge on a gas line', position: '50% 45%' },
+    { photo: 'cylinder-group.webp', width: 1920, height: 1920, alt: 'Handyman calibration gas cylinders in several sizes' },
     { photo: 'gas-manifold.jpg', width: 1400, height: 1050, alt: 'Gas filling manifold with pressure gauges and valves' },
   ] },
 ];

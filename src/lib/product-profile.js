@@ -3,8 +3,9 @@ import { language, t } from './locale.js';
 // Product-specific facts for this landing page. Shared components read these instead of hard-coding a brand.
 export const productProfile = Object.freeze({
   brand: 'CALIBRATION GAS',
-  catalogueURL: 'assets/calibration-gas-catalogue-en.pdf',
-  catalogueFile: 'Handyman-Calibration-Gas-Catalogue.pdf',
+  // Catalogue in the page language (template §8); both are built by scripts/build-catalogue.mjs.
+  catalogueURL: `assets/calibration-gas-catalogue-${language === 'vi' ? 'vi' : 'en'}.pdf`,
+  catalogueFile: language === 'vi' ? 'Handyman-Khi-Chuan-Catalogue.pdf' : 'Handyman-Calibration-Gas-Catalogue.pdf',
   productImage: './src/assets/products/calibration-gas/product.webp',
 });
 
