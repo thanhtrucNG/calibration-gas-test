@@ -15,7 +15,7 @@ body { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; color: #092
 .cat-doc { margin: 0; color: #06263d; font-size: 11pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 .cat-hero {
-  min-height: 50mm; display: flex; align-items: center; padding: 7mm 12mm 9mm;
+  min-height: 46mm; display: flex; align-items: center; padding: 7mm 12mm 9mm;
   background: linear-gradient(90deg, rgba(4,33,53,.92) 0%, rgba(4,33,53,.78) 45%, rgba(4,33,53,.25) 80%, rgba(4,33,53,.08) 100%),
     #06263d url('../src/assets/products/calibration-gas/hero.webp') 70% 100% / cover no-repeat;
 }
@@ -53,8 +53,13 @@ body { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; color: #092
 .cat-cyls { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2mm; font-size: 8.5pt; }
 .cat-cyls strong { display: inline-block; min-width: 11mm; color: #e63720; }
 
-/* The site footer, scaled to the sheet: pinned to the bottom of the page. */
+/* The site footer (two columns: company block · contacts), scaled to the sheet and pinned to the bottom. */
 .cat-footer { margin-top: auto; }
-.cat-footer .footer-inner, .cat-footer .container { width: auto; max-width: none; padding-inline: 12mm; }
-.cat-footer .footer-links { justify-content: space-between; column-gap: 4mm; flex-wrap: nowrap; }
-.cat-footer a.footer-link { font-size: 10pt; }
+.cat-footer .container { width: auto; max-width: none; padding-inline: 12mm; }
+/* Contacts only (no legal block): heading + the five links in one row spread across the page */
+.cat-footer .footer-grid { grid-template-columns: 1fr; padding-block: 5mm; }
+.cat-footer .footer-contact { display: flex; align-items: center; gap: 6mm; }
+.cat-footer .footer-title { font-size: 8pt; white-space: nowrap; }
+.cat-footer .footer-links { display: flex; flex: 1; justify-content: space-between; gap: 4mm; }
+.cat-footer a.footer-link { font-size: 9pt; }
+.cat-footer .footer-link-icon { width: 4mm; height: 4mm; }

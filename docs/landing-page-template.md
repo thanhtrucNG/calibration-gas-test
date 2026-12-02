@@ -3,7 +3,7 @@
 **Reference implementation:** HYPERION Marine Safety Signs (reference repository)
 **Audience:** AI agents and developers building a sales landing page for another Handyman product
 **Status:** Standard v1 — every value in this document is fixed. Where a range is not given, none is allowed.
-**Last updated:** 2026-10-03 (second pass) — footer (§10, §3.3: right-aligned links with a "Contact:" label, photo positioned on the waves), payment step and methods (§1.1, §12.3), VAT invoice (§12.1), pricing (§12.2), specs catalogue (§12.4). Latest reference for these parts: the HandyPad site (`handypad-new`). Added the same day: Order Summary product list keeps one height (§6.5.1, §9 rule 12).
+**Last updated:** 2026-12-02 — footer redesigned into two columns (§10); footer legal row is now REQUIRED on every product site (§10: company legal name, tax code, Bộ Công Thương badge; needed for payment-provider checks). Previous: 2026-10-03 — footer contacts (§10, §3.3), payment step and methods (§1.1, §12.3), VAT invoice (§12.1), pricing (§12.2), specs catalogue (§12.4), Order Summary list height (§6.5.1, §9 rule 12).
 
 ---
 
@@ -232,7 +232,7 @@ These live in `src/assets/theme/` (plus the three contact icons in `assets/icons
 **Asset delivery rules**
 - Export every theme background as **WebP, quality 80, ≤ 350 KB** (current PNGs are 1.7–3.5 MB — must be converted). Keep the PNG only as source.
 - Dark backgrounds MUST always have the navy overlay; text MUST NOT sit on the raw photo.
-- The helm-wheel watermark in the summary/footer images sits on the right — never place text or buttons over the right 20% of the **Order Summary** image. The footer band is an exception: it shows a lower slice of its photo (the waves, §3.3), where only a faint arc of the wheel remains, and its links run to the right edge (§10).
+- The helm-wheel watermark in the summary/footer images sits on the right — never place text or buttons over the right 20% of the **Order Summary** image. The footer band is an exception: it shows a lower slice of its photo (the waves, §3.3), where only a faint arc of the wheel remains, and its contact column runs to the right edge (§10).
 - The oil-rig/sea band in the feature background occupies the bottom 25% — keep cards and text above it (section bottom padding handles this, §6.3).
 
 ### 3.2 Colour palette (the only colours allowed)
@@ -328,7 +328,7 @@ Rules: red is for **one** primary action per view plus thin accent lines — nev
 | `--fs-5` | **14px** | 1.5 | 400 / 600 / 700 | Labels, hints, meta (IMPA/size), eyebrows, captions, errors, **all CTA button and chip text (uppercase, 700)** |
 
 Rules:
-- No other size may appear anywhere (including modals, toasts, badges). **Minimum size is 14px** — no 10/11/12/13px text. *Only exceptions:* the Story section paragraph (§1.2 B) — 32 / 28 / 22px, letter-spacing −0.02em — and the footer links (§10) — 18px / 600.
+- No other size may appear anywhere (including modals, toasts, badges). **Minimum size is 14px** — no 10/11/12/13px text. *Only exceptions:* the Story section paragraph (§1.2 B) — 32 / 28 / 22px, letter-spacing −0.02em — and none in the footer since the 2026-12-02 redesign (§10 uses 16 / 14px).
 - Mobile (< 768px) changes only two things: H1 `40 → 28`, H2 `28 → 20`. Every other element keeps its size.
 - Weights: 400 (body), 600 (labels, option titles), 700 (headings, prices, CTA buttons). No 300/500/800/900.
 - Letter-spacing: `0` everywhere, except uppercase eyebrows/column headings `0.12em` and CTA buttons `0.04em`.
@@ -569,13 +569,20 @@ The goal of every area: the user sees **only what they need to make the next dec
 
 ---
 
-## 10. Footer (fixed — the same on every product site and on the specs catalogue)
+## 10. Footer (fixed — the same on every product site)
 
-One navy ocean band with **one row of five contact links**, grouped at the right edge behind a "Contact:" label. The same five contacts as the specs catalogue (§12.4). No tagline, no brand line, no tax code, no address, no phone number as text, no copyright line. Decided 2026-10-03 on HandyPad (replaces the earlier two-column brand + Contact footer).
+> **Catalogue:** the specs catalogue PDF prints **contacts only** (heading + the five links in one row). The full footer with the company block is for the website only.
+
+One navy ocean band with **two columns** (redesigned 2026-12-02 for a cleaner look): **left** the company block — legal name, tax code and the "Đã thông báo Bộ Công Thương" badge; **right** a "Contact" heading over the **five contact links** in a 2-column grid. No tagline, no address, no phone number as text, no copyright line.
+
+> **Required on every product site (2026-12-02).** Third-party payment method providers (card, PayPal, ZaloPay, bank transfer / VietQR) check each website for the operating company's legal name, tax code and its Ministry of Industry and Trade (Bộ Công Thương) notice before approving or keeping the merchant account. A site without the legal row MUST NOT go live with online payments. The contact row alone (the 2026-10-03 footer) is no longer enough.
 
 ```
-───────────────────────────────── 3px red line ─────────────────────────────────
-                         Contact:  [mail] info@dlvcorp.com    [globe] Handyman.vn    [f] Facebook    [wa] WhatsApp    [zalo] Zalo
+───────────────────────────── 3px red line ─────────────────────────────
+Công ty Cổ phần Đầu tư Thương mại Dịch vụ và Tư vấn Đỗ Lê Vũ        LIÊN HỆ
+Mã số thuế: 0307940363                                              [mail] info@dlvcorp.com   [globe] Handyman.vn
+[ĐÃ THÔNG BÁO BỘ CÔNG THƯƠNG]                                       [f] Facebook              [wa] WhatsApp
+                                                                    [zalo] Zalo
 ```
 
 | Link | Label | Target |
@@ -589,17 +596,26 @@ One navy ocean band with **one row of five contact links**, grouped at the right
 | Part | Value |
 |---|---|
 | Band | ocean asset positioned on the waves, under the navy wash (§3.3 Footer band), `border-top: 3px solid --red`; the band is the whole footer |
-| Row | inside the page `.container`, `justify-content: flex-end`: the group ends at the content's right edge (same edge as the header's CONTACT SALES), 40px between links, padding 36px top and bottom |
-| Label | `Contact:` / `Liên hệ:` — sentence case with the colon, **18px / 700**, `--coral`, `white-space: nowrap`, directly before the first link (24px gap). Shown from **1024px** up only; hidden below (the links fill the row). `aria-hidden` — the `<nav>` already carries the label. |
-| Link text | **18px / 600**, white, `white-space: nowrap`; underline on hover; focus ring 2px white, offset 4px |
-| Icons | **24px**, `--coral` (`#ff8a73`); mail / globe / Facebook / WhatsApp are the catalogue's filled SVG icons, Zalo is its app icon (`assets/contact/zalo.png`, radius 5px) |
-| Height | ≈ 100px on one row |
+| Grid | inside the page `.container`; columns `minmax(0,1fr) auto`, gap 64px (32px below 1024px), padding 40px top and bottom. The contact column ends at the content's right edge (same edge as the header's CONTACT SALES) |
+| Company name | 16px / 600, white; stays Vietnamese on both languages |
+| Tax code | `Mã số thuế:` / `Tax code:` + number, 14px, white at 72% |
+| Badge | 44px high, links to this site's online.gov.vn WebDetails page (new tab) |
+| Heading | `Liên hệ` / `Contact`, 14px / 700, uppercase, letter-spacing .12em, `--coral` |
+| Link text | **16px / 600**, white, `white-space: nowrap`; 2 columns, gap 12px × 40px (24px below 1024px); underline on hover; focus ring 2px white, offset 4px |
+| Icons | **20px**, `--coral` (`#ff8a73`); mail / globe / Facebook / WhatsApp are filled SVG icons, Zalo is its app icon (radius 5px) |
+| Phone (<768px) | one centred column; the contact block gets a 1px top divider; links wrap freely and centred, 32px tap height |
 | Tablet (768–1023) | still one row, right-aligned (gap 20px); no "Contact:" label |
 | Phone (< 768) | links wrap onto 2–3 **centred** rows (a right-aligned wrap looks ragged), 32px padding, each link ≥ 32px tall; no label |
+| Legal row | under the links, inside the same `.container`, `border-top: 1px solid rgb(255 255 255 / 12%)`, padding 16px top / 24px bottom; `justify-content: space-between` — company text on the left, badge on the right (its right edge = the links' right edge = CONTACT SALES) |
+| Company name | `corporate.legal_name` = **Công ty Cổ phần Đầu tư Thương mại Dịch vụ và Tư vấn Đỗ Lê Vũ** — 14px / 600, white; the legal name is shown in Vietnamese on the EN and VI pages (never translated) |
+| Tax code | `Mã số thuế: 0307940363` / `Tax code: 0307940363` (`t('Tax code')` + `corporate.tax_code`) — 14px / 400, white @ 72%, `white-space: nowrap`, tabular numbers |
+| Badge | `assets/badges/bo-cong-thuong-da-thong-bao.png` (690 × 261, transparent), shown **48px** high; link `corporate.moit_href` = `https://online.gov.vn/Home/WebDetails/143205` (new tab, `rel="noopener"`), `alt="Đã thông báo Bộ Công Thương"`; focus ring 2px white. Each website has its own online.gov.vn registration — use that site's WebDetails link, never another site's. |
+| Legal row on phones | stacked and centred: company text (wraps between name and tax code), then the badge |
+| Catalogue PDF | the catalogue reuses the site footer, so the legal row is printed too (compact: 8.5pt text, 9mm badge) and the page must still be exactly one A4 page (§12.4) |
 
-- Source of truth: `src/data/corporate.js` — `email`, `website` / `website_href`, `facebook_href`, `phone_href` (WhatsApp number), `zalo_href` / `zalo_label`. Agents MUST NOT retype these values elsewhere; the header's CONTACT SALES menu reads the same `zalo_href`.
+- Source of truth: `src/data/corporate.js` — `email`, `website` / `website_href`, `facebook_href`, `phone_href` (WhatsApp number), `zalo_href` / `zalo_label`, and for the legal row `legal_name`, `tax_code`, `moit_href`. Agents MUST NOT retype these values elsewhere; the header's CONTACT SALES menu reads the same `zalo_href`.
 - The footer `<nav>` carries `id="contact"` and `aria-label` = "Contact" / "Liên hệ".
-- The labels are the same in EN and VI (brand names and an email address); nothing in the footer needs translating.
+- The contact labels are the same in EN and VI (brand names and an email address). In the legal row only "Tax code" / "Mã số thuế" is translated; the company name and badge are Vietnamese on both pages.
 - Changing a contact (email, Zalo, …) = change `corporate.js` **and** the catalogue footer, then rebuild both catalogue PDFs (§12.4).
 
 ---
@@ -896,7 +912,7 @@ Each product has a one-page A4 specs catalogue in EN and VI, built by headless C
 - [ ] Only Be Vietnam Pro (and at most one approved second font) is loaded.
 - [ ] Only the 3 breakpoints are used (no extra footer breakpoint).
 - [ ] Every UI string has a Vietnamese translation; `?lang=vi` renders with VND prices.
-- [ ] Footer matches §10: one navy band showing the waves (§3.3), five contact links (email, Handyman.vn, Facebook, WhatsApp, Zalo) at 18px with 24px icons, right-aligned on one row from 768px with the last link on the content's right edge, "Contact:" / "Liên hệ:" before the first link from 1024px, wrapped and centred on phones; no tagline, brand line, tax code, address or copyright; every link target equals `corporate.js`.
+- [ ] Footer matches §10: one navy band showing the waves (§3.3), two columns — company block (legal name, tax code, Bộ Công Thương badge linking to **this site's** online.gov.vn WebDetails page; required for payment providers) on the left, "Contact" heading + five links (email, Handyman.vn, Facebook, WhatsApp, Zalo) in a 2-column grid on the right ending on the content's right edge; one centred column on phones; badge loads; every link target equals `corporate.js`. The catalogue PDF prints the contacts only (no company block) and stays one A4 page.
 - [ ] Payment (§12.3): rows are radio · square icon · name only; PayPal on the USD page only; one `PAY` button; every pop-up shows the full order total.
 - [ ] VAT invoice (§12.1): unticked by default; ticking makes Company and Tax code required and locks Payment until valid; all six tests pass in EN and VI.
 - [ ] Specs catalogue (§12.4): EN and VI PDFs rebuilt after any data, contact or copy change; each is exactly one A4 page with the footer fully visible; prices equal the site's.

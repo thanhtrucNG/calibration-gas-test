@@ -17,6 +17,73 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 - The Hyperion "design" step is skipped automatically because each mixture has only one design.
 - Mixtures show as a text list, not picture cards, because they all share one photo.
 
+## Recent changes — 2026-12-02
+
+### Footer redesign (cleaner)
+- **Layout:** two columns instead of two stacked rows. Left: company name, tax code, Bộ Công Thương badge. Right: "Liên hệ / Contact" heading over the five links in a 2-column grid, ending on the CONTACT SALES edge.
+- **Sizes:** links 16px with 20px icons (were 18 / 24px); name 16px / 600; tax 14px; badge 44px.
+- **Phones:** one centred column with a thin divider before the contacts; links wrap (no overflow at 360px).
+- **Files:** `src/components/footer.js`, `src/styles/footer.css`, `catalogue/catalogue.css` (print sizes). Catalogue PDFs rebuilt, still one A4 page each.
+- **Checked:** 1440, 1280, 1024, 768, 390 and 360px, EN and VI. Template §10 updated.
+- **Catalogue:** keeps the **contacts only** ("Liên hệ / Contact" + five links in one row); the company name, tax code and badge are on the site footer only. PDFs rebuilt, one A4 page each.
+
+### Footer legal row (required)
+- **Why:** third-party payment method providers (card, PayPal, ZaloPay, bank transfer) check every website for the operating company's details before approving the merchant account. The legal row is therefore now **required on every product site**, and the template (§10 and its §15 checklist item) was updated to say so.
+- **What it shows**, under the five contact links:
+  - **Công ty Cổ phần Đầu tư Thương mại Dịch vụ và Tư vấn Đỗ Lê Vũ** — the legal name, kept in Vietnamese on both pages
+  - **Mã số thuế / Tax code: 0307940363**
+  - the **"Đã thông báo Bộ Công Thương"** badge, linking to https://online.gov.vn/Home/WebDetails/143205 (new tab)
+- **Data:** `src/data/corporate.js` (`legal_name`, `tax_code`, `moit_href`) and `assets/badges/bo-cong-thuong-da-thong-bao.png`.
+- **Layout:** the badge's right edge lines up with the contact links and CONTACT SALES; on phones the row is stacked and centred.
+- **Checked:** at 1440, 768 and 390px, EN and VI.
+
+### Catalogue (PDF) — rebuilt from the site
+- **How it's made:** the supplied PDF is replaced by a one-page A4 catalogue generated from `catalogue/catalogue.html`. It uses the landing page's theme and reads the site's own data:
+  - standard mixtures with the −10% prices
+  - the 18 gases, balance gases and refillable cylinders of the mixture builder
+  - the contact links from the site footer (no legal block)
+- **Files:** English `assets/calibration-gas-catalogue-en.pdf` and Vietnamese (new) `assets/calibration-gas-catalogue-vi.pdf`. Each is 1 page, about 2.9 MB.
+- **Links:** the VI page links the VI PDF, the EN page the EN PDF (`src/lib/product-profile.js`).
+- **Rebuild** after any price, gas or contact change: `node scripts/build-catalogue.mjs` (uses the installed Chrome or Edge).
+- Custom-mix prices are not printed while they are placeholders.
+
+### "Why Handyman" story section (template §1.2)
+- **What it is:** `src/components/why-handyman.js` and `src/styles/feature-section.css`, copied from HandyPad's "Why HandyPad". It **replaces** the "Hiệu chuẩn đáng tin cậy" feature section, since a page has one or the other.
+- **Sentences:**
+  - "Thành phần, nồng độ và dung tích linh hoạt, van BS4." / "Flexible composition, concentration and size, BS4 valve."
+  - "Sử dụng ổn định trong 12 tháng." / "Stable for 12 months of use."
+  - "Nạp đầy lại bình đơn giản." / "Easy cylinder refills."
+- **One flowing paragraph** (no line break before sentence 3), at the business's request. S1 + S2 are longer than one line at 1200px, so the template's 2-line rule is not met — accepted.
+- **Photos:** in `src/assets/products/calibration-gas/why/`, resized to JPEG/PNG ≤ 1600px. Photos 2 and 8 were swapped so that no photo is trimmed more than 2% (rule ≤ 15%).
+  - Set 1: pressure gauge · Handyman cylinder range · regulator
+  - Set 2: detector calibration · detector alarm · cylinder kit
+  - Set 3: cylinders cut-out · cylinder group · gas manifold
+- **Still needed:**
+  - **9 slogan pictures** (lettering on white, 1440 × 1080). Until then the tiles show photos only.
+  - **Photo 6** (Air Liquide / Calgaz text) and **photo 7** (MESA-branded cylinders) are stand-ins to replace.
+  - Photos 3, 4 and 5 are small (576–715px wide), and `cylinders-cutout.png` is 576 KB (over the 350 KB target).
+- **Tests:**
+  - **Passed:** 1 (same heights, 16px gaps, container edges), 2 (crops ≤ 2%), 4 (S3 glides through 27 positions in about 1.7s), 6 (autoplay 1→2→3→1, 3s each), 7 (hover pauses, resumes after 3s), 8 (650px drag, nearest sentence lights), 11 (no page errors, all photos load, no horizontal scroll).
+  - **Partly checked:** 5 (gradient on hover confirmed, but autoplay moved during the check) and 10 (reduced motion is ignored in the code by design, but not emulated).
+  - **Not testable yet:** 9 (no slogans).
+  - **Not met:** 3, because of the sentence length.
+  - The preview pane runs animation frames at 1 fps when off screen, so 4, 6 and 7 ran in a test frame that stubs animation frames and the visibility observer.
+
+### Hero text
+- **Heading:** "BÌNH KHÍ CHUẨN" / "CALIBRATION GAS CYLINDERS"
+- **Body:** "Bình khí dành cho kiểm tra và hiệu chuẩn thiết bị đo khí. Linh hoạt theo thành phần, nồng độ và dung tích; hỗ trợ nạp đầy lại khi cần." / "Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed."
+- The body is capped at 480px so it never runs over the cylinders in the photo.
+
+### Mixture builder
+- **Step 1** has a sixth tile, "+ Custom mixture", next to the 5 standard mixtures.
+- **% LEL was removed:** gases are entered in % or ppm only, and methane in the standard mixtures is now shown in % vol (CH₄ 2.5% / 3%).
+- **Balance gas options:** Nitrogen, Argon, Helium, Hydrogen and **Khác / Other** (free text, required when chosen). Synthetic air was removed.
+- **Note:** typed "Other" names are not checked against the gases in the mix.
+
+### Open questions
+- **Page title:** `index.html` has "Bình khí hiệu chuẩn cho thiết bị kỹ thuật có thể nạp đầy lại | Handyman", but `src/main.js` sets "Khí chuẩn cho thiết bị đo khí | Handyman" after load. Choose one.
+
+
 ## Default language: Vietnamese — 2026-12-02
 - The page opens in **Vietnamese** with prices in ₫. English (with US$ prices and PayPal) is at `?lang=en` or via the EN button. Any other or missing `lang` value falls back to Vietnamese.
   - **This deviates from template §8**, where English is the default; it was a business decision for this product.
@@ -74,7 +141,7 @@ The site was brought in line with the template dated 2026-10-03 (changes first m
 ## Needs your input or review
 | # | Item | Detail |
 |---|---|---|
-| 1 | **Catalogue PDF** | Supplied on 2026-09-25 (`assets/calibration-gas-catalogue-en.pdf`, 1.1 MB). **Please check it after the 3 Oct changes:** it is a file you exported, not generated from the site data (template §12.4). If it shows prices, they must be the new prices (list − 10%), and its contact line should match the five footer contacts. I could not open the PDF here to check. |
+| 1 | **Catalogue PDF** | ✅ Rebuilt from the site on 2026-12-02 (EN + VI, one A4 page each, −10% prices, current contacts and legal footer) — see "Recent changes". |
 | 2 | **USD list prices are ESTIMATES** | USD list = VND ÷ 26,000, rounded: 56M → US$2,154 · 49M → US$1,885 · 35M → US$1,346 · 29.4M → US$1,131. The site shows them × 0.9 (US$1,938.60 · US$1,696.50 · US$1,211.40 · US$1,017.90). Replace the list prices in `data-source/calibration-gas.json`, then run `node scripts/build-calibration-gas-data.mjs`. |
 | 3 | **Deposit** | ✅ Resolved on 2026-10-03: there is no deposit any more; orders are paid in full (template §12.2). |
 | 4 | **Spreadsheet check** | 23.3.4.1.79 (10 L, THF 1.0%) says "Content of gas: 12.00 liters", but the other 10 L rows say 40.00. It is kept as supplied in the source data; it is not shown on the page. |
@@ -117,7 +184,7 @@ The site was brought in line with the template dated 2026-10-03 (changes first m
 - ✅ Images come only from `src/assets/products/calibration-gas/`. The hero photo is missing (see above).
 - ✅ Only the 3 breakpoints are used, and every `max-width` ends in `.98`.
 - ✅ Every `t()` string has a VI entry. `?lang=vi` shows VND prices (e.g. 29.400.000 ₫).
-- ✅ Footer is the 3 Oct template footer (§10): five contact links, right-aligned, ending at the CONTACT SALES edge.
+- ✅ Footer: five contact links plus the required legal row (company name, tax code, Bộ Công Thương badge), right-aligned to the CONTACT SALES edge (§10, updated 2026-12-02).
 - ✅ Hero H1 lines don't wrap at 1024, 1280 or 1440px in EN or VI.
 - ✅ No horizontal scroll at 390, 768, 1024 or 1440px.
 - ✅ Full order flow tested with real clicks and keyboard in both branches:

@@ -103,6 +103,7 @@ async function build() {
 
   const footer = createFooter();
   footer.classList.add('cat-footer');
+  footer.querySelector('.footer-legal')?.remove(); // catalogue keeps contacts only; the full legal footer is for the site
   sheet.append(header, hero, facts, standard, custom, footer);
   document.title = L('Handyman Calibration Gas — Catalogue', 'Khí chuẩn Handyman — Catalogue');
   await document.fonts.ready;
