@@ -18,6 +18,7 @@ export function createCartStore(catalogue, storage, language = 'en') {
         id: p.id, internal_reference: p.internal_reference, display_name: getProductName(p, language),
         display_name_vi: p.display_name_vi, dimensions: p.dimensions_display,
         edition: p.edition, unit_price: price.amount, currency: price.currency, prices: { ...p.prices }, quantity, image: p.image_url,
+        custom_spec: p.custom_spec ?? null,
       };
     });
   }

@@ -2,7 +2,7 @@
 
 Built from the Hyperion reference (`Downloads/hyperion-imo-signs`) following `docs/landing-page-template.md`.
 
-**Run locally:** start `calibration-gas` from `.claude/launch.json`. It uses the bundled node at `Documents/leadpage/IMO-Signs/imo-safety-signs/.tools/…/node.exe tools/serve.mjs . 8095`. Then open http://localhost:8095 (Vietnamese: `?lang=vi`).
+**Run locally:** start `calibration-gas` from `.claude/launch.json`. The page opens in Vietnamese; add `?lang=en` for English. It uses the bundled node at `Documents/leadpage/IMO-Signs/imo-safety-signs/.tools/…/node.exe tools/serve.mjs . 8095`. Then open http://localhost:8095 (Vietnamese: `?lang=vi`).
 **Rebuild product data:** edit `data-source/calibration-gas.json`, then run `node scripts/build-calibration-gas-data.mjs`.
 **Translation check:** `node scripts/check-translations.mjs`.
 
@@ -17,12 +17,66 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 - The Hyperion "design" step is skipped automatically because each mixture has only one design.
 - Mixtures show as a text list, not picture cards, because they all share one photo.
 
+## Default language: Vietnamese — 2026-12-02
+- The page opens in **Vietnamese** with prices in ₫. English (with US$ prices and PayPal) is at `?lang=en` or via the EN button. Any other or missing `lang` value falls back to Vietnamese.
+  - **This deviates from template §8**, where English is the default; it was a business decision for this product.
+  - The language rule is one line in `src/lib/locale.js`.
+- `index.html` is now in Vietnamese (`<html lang="vi">`, title, meta description, loading message, skip link, no-JavaScript notice), so search engines and the first paint show Vietnamese. On the English page, `src/main.js` swaps in the English title and description.
+  - VI title: "Khí chuẩn cho thiết bị đo khí | Handyman" (40 characters).
+  - VI description: 149 characters.
+- Shared links to the English page must include `?lang=en`.
+
+## Gas mixture builder — 2026-12-02
+The ORDER section is now a mixture builder (`src/components/mix-builder.js`), replacing the fixed "Choose a mixture" list. Steps: **1 Build your mixture → 2 Choose cylinder size → 3 Review and add → 4 Contact & Shipping → 5 Payment.**
+
+- **Gases:** 18 common industrial calibration gases (O₂, CO, CO₂, H₂S, CH₄, propane, isobutane, pentane, H₂, SO₂, NO, NO₂, NH₃, Cl₂, HCN, isobutylene, THF, octane). Each is entered in % vol or ppm (% LEL was removed on 2026-12-02 at your request). Up to 10 gases per mixture.
+- **100% limit:** every entry is converted to % vol. If the gases add up to more than 100%, an error shows and the later steps lock. The remainder is the balance gas, shown on a bar under the rows.
+- **Balance gas** (fills the mix up to 100%): Nitrogen (N₂), Argon (Ar), Helium (He), Hydrogen (H₂), or **Other (write your own)**.
+  - "Other" shows a text box (max 60 characters). It must be filled in before step 2 unlocks; if it is left empty, "Enter the balance gas you need." appears.
+  - The typed name goes into the product name, the total line and the order recipe (`balance: "other"`, `balanceText`).
+  - A balance gas cannot also be in the mix: Hydrogen balance with H₂ added shows an error and locks step 2. Typed "Other" names are free text and are not checked against the gases — sales should check them.
+  - Synthetic air was removed on request (2026-12-02).
+  - The balance gas does not change the price in the placeholder pricing.
+- **Methane in the standard mixtures** is now shown in % vol: "CH₄ 50% LEL" → "CH₄ 2.5%", "CH₄ 60% LEL" → "CH₄ 3%" (at 100% LEL = 5% vol). The two multi-gas product names were updated to match; the spreadsheet's original names are kept in the data.
+- **Standard mixtures:** the 5 catalogue mixtures are quick-start buttons. Ordered unchanged in one of their catalogue sizes, they are the real SKU, with its product code and spreadsheet price. Any change makes it a custom mixture with a reference such as `CUSTOM-AE918F`.
+- **Custom mixture tile:** a sixth tile, "+ Custom mixture" (dashed border), sits beside the 5 standard ones. Clicking it clears the gases and puts the cursor on "Add a gas". It is highlighted while chosen, or whenever the gases match no standard mixture.
+- **All cylinders are refillable:** the Outright/Refillable step is gone, and the 6 THF/Octane SKUs are now "Refillable cylinder" at unchanged prices. Any mixture can go in 3 L steel, 8 L aluminium or 10 L steel.
+- **Order and checkout:** custom mixtures go into the order like any product. They are kept across reloads (browser storage `calibration-gas.custom-mixes.v1`), and each order line sends its recipe to checkout as `customMix` (gases, values, units, balance gas, size).
+- **⚠ Custom mixture prices are PLACEHOLDERS.** List price = cylinder (3 L 50.000.000 ₫ · 8 L 14.400.000 ₫ · 10 L 43.000.000 ₫) + 3.000.000 ₫ per gas, then −10% like every product. USD = VND ÷ 26,000. These values were picked so a standard mixture rebuilt by hand costs the same as its SKU. **Replace them with your real prices** in `src/data/custom-mix.js` (`CUSTOM_PRICING`: one price per cylinder and one per gas), then set `confirmed: true`.
+- The gas list, units and presets are all in `src/data/custom-mix.js`; adding a gas means adding one line there.
+- The hero's first fact now reads "18 gases to mix".
+- The old fixed-mixture selector files (`product-configurator.js`, `edition-purchase.js`, `configurator-step.js`, `size-matrix.js`, `src/configurator/`) are no longer used by this page but are kept because they are shared template code.
+
+Tested in the preview (EN and VI, 1440px and 390px, no console errors):
+- A preset resolves to its SKU (23.3.4.1.3286, US$1,017.90).
+- Editing it gives a custom reference.
+- O₂ 99% → "more than 100%" error and locked steps; 0 → "above 0" error.
+- A from-scratch SO₂ 25 ppm + C₃H₈ 50% LEL (before % LEL was removed) in synthetic air, 10 L, is added to the order, survives a reload, shows translated in VI, and carries `customMix` in the order payload.
+- Exactly one locked-step hint shows at a time.
+
+## Template update — 2026-10-03
+The site was brought in line with the template dated 2026-10-03 (changes first made on HandyPad). The code was ported from the Hyperion reference by a three-way merge of its 16 changed files, so the checkout, footer and summary code stays identical to Hyperion apart from our storage keys and the locked-step fix.
+
+| Change | Result on this site |
+|---|---|
+| Pricing (§12.2) | Every price is list price × 0.9, applied once in `src/main.js` (`PRICE_FACTOR = 0.9`). `products.json` keeps the spreadsheet list prices. Checked for all 8 SKUs: 50.400.000 ₫ · 44.100.000 ₫ · 31.500.000 ₫ · 26.460.000 ₫. |
+| No deposit (§1.1, §12.2) | The Deposit / Pay in full choice is removed. "Amount due now" is the full order total. |
+| Payment step (§12.3) | Method rows with app icons (`assets/pay/`): Card · PayPal (English/USD page only) · ZaloPay · Bank Transfer, then one `PAY` button that opens the method's pop-up. Payment is still in simulation mode (`src/checkout/config.js`). |
+| VAT invoice (§12.1) | Checkbox under Shipping address. When ticked, Company and Tax code are required (Vietnam: 10 or 13 digits). The tax code is kept if the box is unticked and ticked again, and survives a reload. |
+| Footer (§10) | One ocean band with five links: info@dlvcorp.com · Handyman.vn · Facebook · WhatsApp · Zalo, with a "Contact:" label from 1024px up. The brand line, tax code, address and copyright line are gone. |
+| Zalo link (§1.1) | CONTACT SALES → Zalo opens `zalo.me/84347099905` (the sales phone number), not the Zalo OA. |
+| Order Summary (§6.5.1) | The product list keeps one height while the totals area changes. Measured with 4 products at 768, 1024, 1280 and 1440px: same list height with the VAT box ticked and unticked, and the card stays on screen. Hyperion's `--summary-chrome` values (320 / 350px) fit our longer product names, so they are unchanged. |
+| Favicons and meta (HandyPad, 1 Oct — not in the template text) | The Handyman favicon set from HandyPad is in `assets/ico/` and linked from `index.html` (phone, tablet, browser-tab and Windows-tile sizes, plus a web manifest named "Handyman Calibration Gas"). The manifest icon paths were made relative, because HandyPad's copy points at the site root. The hero photo is preloaded, and the meta description now ends with "Order online." (147 characters). The old single `favicon.png` is no longer linked. |
+| Template file | `docs/landing-page-template.md` is now the 3 Oct version, with our locked-step defect notes (§9.5, §15, Appendix A) kept. |
+
+**Not applied:** the Story section (§1.2) — the business chose to keep the current feature section. The specs catalogue build (§12.4) — this product's catalogue is a supplied PDF, see item 1 below.
+
 ## Needs your input or review
 | # | Item | Detail |
 |---|---|---|
-| 1 | **Catalogue PDF** | ✅ Supplied on 2026-09-25 (`Calibration-Gas-Catalogue-en.pdf`, 1.1 MB, within the 5 MB limit), saved as `assets/calibration-gas-catalogue-en.pdf`. English only; add `-vi.pdf` if a Vietnamese version is made. |
-| 2 | **USD prices are ESTIMATES** | USD = VND ÷ 26,000, rounded: 56M → US$2,154 · 49M → US$1,885 · 35M → US$1,346 · 29.4M → US$1,131. Replace them in `data-source/calibration-gas.json`. |
-| 3 | **Deposit** | Kept Hyperion's US$5 / 130,000 ₫. That is very small against orders of US$1,100–2,200, so please set the right amount in `src/checkout/config.js`. |
+| 1 | **Catalogue PDF** | Supplied on 2026-09-25 (`assets/calibration-gas-catalogue-en.pdf`, 1.1 MB). **Please check it after the 3 Oct changes:** it is a file you exported, not generated from the site data (template §12.4). If it shows prices, they must be the new prices (list − 10%), and its contact line should match the five footer contacts. I could not open the PDF here to check. |
+| 2 | **USD list prices are ESTIMATES** | USD list = VND ÷ 26,000, rounded: 56M → US$2,154 · 49M → US$1,885 · 35M → US$1,346 · 29.4M → US$1,131. The site shows them × 0.9 (US$1,938.60 · US$1,696.50 · US$1,211.40 · US$1,017.90). Replace the list prices in `data-source/calibration-gas.json`, then run `node scripts/build-calibration-gas-data.mjs`. |
+| 3 | **Deposit** | ✅ Resolved on 2026-10-03: there is no deposit any more; orders are paid in full (template §12.2). |
 | 4 | **Spreadsheet check** | 23.3.4.1.79 (10 L, THF 1.0%) says "Content of gas: 12.00 liters", but the other 10 L rows say 40.00. It is kept as supplied in the source data; it is not shown on the page. |
 | 5 | **Spreadsheet check** | The 3 L cylinders are priced above the 10 L ones (56M vs 49M VND), and 3 L THF 1.5% is 35M while the other two 3 L cylinders are 56M. Please confirm. |
 | 6 | **Vietnamese copy** | Needs review by a Vietnamese speaker: `docs/translation-review-calibration-gas.md`. |
@@ -33,7 +87,7 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
   - Three-line headline "Certified calibration gas / for accurate, reliable / detectors."
   - One-line intro, then ORDER → and DOWNLOAD CATALOGUE ↓ buttons.
   - A facts strip: **5** mixtures available · **3 · 8 · 10 L** cylinder sizes · **BS4 VALVE** supplied · **12 MONTHS** stability / expiry. The first two are computed from the product data.
-  - A gas card, top right, showing 23.3.4.1.3286 (O₂ 20.9%, CO 500 ppm, H₂S 50 ppm, CH₄ 60% LEL, CO₂ 2.5%), read from the product data.
+  - A gas card, top right, showing 23.3.4.1.3286 (O₂ 20.9%, CO 500 ppm, H₂S 50 ppm, CH₄ 3%, CO₂ 2.5%), read from the product data.
   - The intro paragraph, the facts strip and the gas card deliberately break template §1.1 ("no paragraph text, no statistics") because the business asked for this design.
 - **Hero photo:** wide version with the accurate handyman.vn logo, supplied 2026-09-28. It is saved as `src/assets/products/calibration-gas/hero.webp` (2000 × 674, about 3 : 1, 223 KB; cylinders at 51.6–74.25% of the width) under the §3.3 navy overlay. It has Handyman logos on the cylinders and **no faded edges**.
   - It is below the template's 2400px width, so a larger export would look sharper on very wide screens.
@@ -63,7 +117,7 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 - ✅ Images come only from `src/assets/products/calibration-gas/`. The hero photo is missing (see above).
 - ✅ Only the 3 breakpoints are used, and every `max-width` ends in `.98`.
 - ✅ Every `t()` string has a VI entry. `?lang=vi` shows VND prices (e.g. 29.400.000 ₫).
-- ✅ Footer copy is unchanged; it reads "CALIBRATION GAS by DLV CORPORATION" and the year is computed.
+- ✅ Footer is the 3 Oct template footer (§10): five contact links, right-aligned, ending at the CONTACT SALES edge.
 - ✅ Hero H1 lines don't wrap at 1024, 1280 or 1440px in EN or VI.
 - ✅ No horizontal scroll at 390, 768, 1024 or 1440px.
 - ✅ Full order flow tested with real clicks and keyboard in both branches:

@@ -50,5 +50,47 @@ Source: `src/lib/locale.js` (UI) and `data-source/calibration-gas.json` (product
 | Product name | Calibration gas <mixture>, balance N₂ | Khí chuẩn <mixture>, nền N₂ | — |
 | Cylinder | 3 L / 10 L carbon steel cylinder, 8 L aluminium cylinder | bình thép carbon 3 L / 10 L, bình nhôm 8 L | — |
 
+## Added with the template update of 2026-10-03 (same strings as Hyperion)
+
+| Area | EN | VI | Issue |
+|---|---|---|---|
+| Payment row | Card (Visa, Mastercard) | Thẻ quốc tế (Visa, Mastercard) | — |
+| Payment row | PayPal | PayPal | shown on the EN (USD) page only |
+| PayPal pop-up | Pay with PayPal / Continue to PayPal | Thanh toán qua PayPal / Tiếp tục đến PayPal | — |
+| PayPal pop-up | You will finish the payment securely on PayPal. | Bạn sẽ hoàn tất thanh toán an toàn trên trang PayPal. | — |
+| VAT checkbox | I need a VAT invoice | Tôi cần xuất hóa đơn VAT | — |
+| VAT hint | Uses the details above. Company and tax code are required. | Hóa đơn dùng thông tin ở trên. Cần nhập tên công ty và mã số thuế. | — |
+| VAT errors | Enter a valid tax code / Enter a valid tax code (10 or 13 digits) | Nhập mã số thuế hợp lệ / Nhập mã số thuế hợp lệ (10 hoặc 13 chữ số) | — |
+| Footer label | Contact: | Liên hệ: | the five links are the same in both languages |
+
+Deposit strings ("Deposit", "Pay in full", "Remaining balance" and related) and the old footer strings ("All rights reserved.") were removed.
+
+## Gas mixture builder (2026-12-02) — needs review by a Vietnamese speaker
+
+| Area | EN | VI | Issue |
+|---|---|---|---|
+| Step titles | Build your mixture / Review and add | Phối hỗn hợp khí / Kiểm tra và thêm vào đơn hàng | — |
+| Labels | Start from a standard mixture · Gases in your mixture · Add a gas · Choose a gas… · Balance gas | Bắt đầu từ hỗn hợp tiêu chuẩn · Các khí trong hỗn hợp · Thêm khí · Chọn loại khí… · Khí nền | — |
+| Balance gases | Nitrogen (N₂) · Argon (Ar) · Helium (He) · Hydrogen (H₂) · Other (write your own) | Nitơ (N₂) · Argon (Ar) · Heli (He) · Hydro (H₂) · Khác | — |
+| Other balance | Your balance gas · e.g. Methane · Enter the balance gas you need. · The balance gas cannot also be one of the gases. | Khí nền của bạn · ví dụ: Metan · Vui lòng nhập khí nền bạn cần. · Khí nền không được trùng với một khí trong hỗn hợp. | — |
+| Total line | Gases … · Balance … | Các khí … · Nền … | — |
+| Errors | Add at least one gas. · Enter a concentration above 0. · Enter a value up to 100. · Enter a value up to 1,000,000 ppm. · The gases add up to more than 100%. Lower a concentration. · Max 10 gases per mixture. | Vui lòng thêm ít nhất một loại khí. · Vui lòng nhập nồng độ lớn hơn 0. · Vui lòng nhập giá trị tối đa 100. · Vui lòng nhập tối đa 1.000.000 ppm. · Tổng các khí vượt quá 100%. Vui lòng giảm nồng độ. · Tối đa 10 loại khí cho mỗi hỗn hợp. | — |
+| Hint | % vol | % thể tích | — |
+| Review card | Standard mixture · Custom mixture · Ref. · refillable | Hỗn hợp tiêu chuẩn · Hỗn hợp tùy chỉnh · Mã tham chiếu · nạp lại được | — |
+| Custom tile | + Custom mixture · Choose your own gases and concentrations | + Hỗn hợp tùy chỉnh · Tự chọn loại khí và nồng độ | — |
+| Tiles heading | Start from a standard mixture or build your own | Chọn hỗn hợp tiêu chuẩn hoặc tự phối | — |
+| Toast | Standard mixture loaded. You can change it. | Đã chọn hỗn hợp tiêu chuẩn. Bạn có thể điều chỉnh. | — |
+| Hero fact | gases to mix | loại khí để phối | — |
+| Product name | Custom calibration gas <mix>, balance <gas> | Khí chuẩn tùy chỉnh <mix>, nền <khí> | — |
+| Gas names (`src/data/custom-mix.js`) | Oxygen, Carbon monoxide, Carbon dioxide, Hydrogen sulfide, Methane, Propane, Isobutane, Pentane, Hydrogen, Sulfur dioxide, Nitric oxide, Nitrogen dioxide, Ammonia, Chlorine, Hydrogen cyanide, Isobutylene (PID), Tetrahydrofuran, n-Octane | Oxy, Cacbon monoxit, Cacbon dioxit, Hydro sunfua, Metan, Propan, Isobutan, Pentan, Hydro, Lưu huỳnh dioxit, Nitơ monoxit, Nitơ dioxit, Amoniac, Clo, Hydro xyanua, Isobutylen (PID), Tetrahydrofuran, n-Octan | please confirm the chemical names your customers expect |
+
+## Page title and description (2026-12-02 — Vietnamese is now the default)
+
+| Area | EN | VI | Issue |
+|---|---|---|---|
+| <title> | Calibration Gas for Gas Detectors | Handyman | Khí chuẩn cho thiết bị đo khí | Handyman | — |
+| Meta description | Certified calibration gas by Handyman: THF/Octane and multi-gas mixtures in 3 L, 8 L and 10 L cylinders, with ±2% certified accuracy. Order online. | Khí chuẩn có chứng nhận của Handyman: tự phối hỗn hợp khí hoặc chọn hỗn hợp tiêu chuẩn, bình 3 L, 8 L và 10 L, độ chính xác ±2%. Đặt hàng trực tuyến. | VI mentions the mixture builder; EN text unchanged |
+| Loading / no-JS / error | Loading the calibration gas catalogue… · Enable JavaScript… · The product catalogue could not be loaded… | Đang tải danh mục khí chuẩn… · Vui lòng bật JavaScript để chọn khí chuẩn và đặt hàng. · Không thể tải danh mục sản phẩm. Vui lòng tải lại trang. | — |
+
 ## Removed (Hyperion-only)
 Sign, IMPA/ISSA, and product-search/lookup strings were removed from `locale.js`, because the page no longer has a search section or IMPA codes.

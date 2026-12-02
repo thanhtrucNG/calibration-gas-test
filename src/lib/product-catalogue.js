@@ -20,6 +20,8 @@ export function createCatalogue(products) {
   return {
     products,
     getById: id => byId.get(id),
+    // Custom gas mixtures (lib/custom-mix.js) are added at run time so the cart and summary can find them.
+    register(product) { if (!byId.has(product.id)) { byId.set(product.id, product); products.push(product); } return byId.get(product.id); },
     search(query) {
       const text = normalizeText(query);
       if (!text) return [];

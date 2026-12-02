@@ -1,4 +1,5 @@
 import { element, icon } from '../lib/dom.js';
+import { GASES } from '../data/custom-mix.js';
 import { language, t } from '../lib/locale.js';
 import { scrollToElement } from '../lib/scroll.js';
 import { productProfile } from '../lib/product-profile.js';
@@ -24,10 +25,9 @@ function factIcon(name) {
 }
 
 function createFacts(products) {
-  const mixtures = new Set(products.map(product => product.product_family_id)).size;
   const sizes = [...new Set(products.map(product => parseFloat(product.dimensions_display)))].sort((a, b) => a - b);
   const facts = [
-    ['flask', String(mixtures), t('mixtures available')],
+    ['flask', String(GASES.length), t('gases to mix')],
     ['cylinder', `${sizes.join(' · ')} L`, t('cylinder sizes')],
     ['valve', t('BS4 valve'), t('supplied')],
     ['shield', t('12 months'), t('stability / expiry')],
@@ -92,10 +92,9 @@ export function createHero(products = []) {
   const copy = element('div', 'hero-copy');
   const eyebrow = element('p', 'eyebrow');
   eyebrow.append(`${productProfile.brand} `, element('span', 'eyebrow-accent', 'BY HANDYMAN'));
-  const title = element('h1', '', t('Certified calibration gas'));
+  const title = element('h1', '', t('CALIBRATION GAS CYLINDERS'));
   title.id = 'hero-title';
-  title.append(element('span', 'hero-title-second', t('for accurate, reliable detectors.')));
-  const intro = element('p', 'hero-intro', t('Certified mixtures for bump testing, calibration and gas detector verification.'));
+  const intro = element('p', 'hero-intro', t('Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.'));
 
   const actions = element('div', 'hero-actions');
   const order = element('a', 'button button-primary hero-action');

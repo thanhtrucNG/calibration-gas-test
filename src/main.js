@@ -4,6 +4,11 @@ const productsURL = './src/data/products.json';
 const familiesURL = './src/data/families.json';
 const taxonomyURL = './src/data/taxonomy.json';
 const configuratorURL = './src/data/configurator.json';
+// Prices: list price × PRICE_FACTOR (10% off, template §12.2) — see lib/pricing.js.
+import { discounted } from './lib/pricing.js';
+import { loadCustomProducts } from './lib/custom-mix.js';
+import { productProfile } from './lib/product-profile.js';
+import { createMixBuilder } from './components/mix-builder.js';
 import { createCatalogue } from './lib/product-catalogue.js';
 import { createCartStore } from './cart/cart-store.js';
 import { checkoutConfig } from './checkout/config.js';
@@ -11,9 +16,9 @@ import { createPaymentService } from './checkout/payment-service.js';
 import { createCheckoutStore } from './checkout/checkout-store.js';
 import { createHeader } from './components/header.js';
 import { createHero } from './components/hero.js';
-import { createSignConstructionSection } from './components/sign-construction.js';
+// Story section (template §1.2) replaces the Feature section ("Built for reliable calibration").
+import { createWhyHandyman } from './components/why-handyman.js';
 import { language, t } from './lib/locale.js';
-import { createProductConfigurator } from './components/product-configurator.js';
 import { createOrderSummary } from './components/order-summary.js';
 import { element } from './lib/dom.js';
 
@@ -60,34 +65,41 @@ function announce(message) {
 }
 
 async function start() {
-  const [products, families, taxonomy, mapping] = await Promise.all([productsURL, familiesURL, taxonomyURL, configuratorURL].map(async url => {
+  const [listProducts, families, taxonomy, mapping] = await Promise.all([productsURL, familiesURL, taxonomyURL, configuratorURL].map(async url => {
     const response = await fetch(url);
     if (!response.ok) throw new Error('Catalogue request failed.');
     return response.json();
   }));
+  // The one place prices enter the app: search, configurator, cart, summary and checkout all read these.
+  const products = listProducts.map(product => product.prices ? { ...product, prices: discounted(product.prices) } : product);
   const catalogue = createCatalogue(products);
   let storage;
   try { storage = window.localStorage; } catch { /* Session-only cart remains usable. */ }
+  // Custom gas mixtures already in the order are rebuilt first, so the cart can restore them.
+  for (const product of loadCustomProducts(storage, productProfile.productImage)) catalogue.register(product);
   const cart = createCartStore(catalogue, storage, language);
   const checkout = createCheckoutStore({ cart, storage, currency: language === 'vi' ? 'VND' : 'USD', language, config: checkoutConfig,
     service: createPaymentService(checkoutConfig),
     onEvent: (type, order) => window.dispatchEvent(new CustomEvent(`hyperion:${type}`, { detail: order })),
   });
   document.querySelector('.skip-link').textContent = t('Skip to order');
+  // index.html is in Vietnamese (the default); the English page swaps in its own title and description.
+  document.title = t('Calibration Gas for Gas Detectors | Handyman');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('Certified calibration gas by Handyman: THF/Octane and multi-gas mixtures in 3 L, 8 L and 10 L cylinders, with ±2% certified accuracy. Order online.'));
   document.querySelector('#site-header').replaceWith(createHeader());
   const workflow = element('div', 'shopping-layout container');
   const shopping = element('div', 'shopping-main');
-  shopping.append(createProductConfigurator(families, taxonomy, catalogue, mapping, cart, announce, checkout));
+  shopping.append(createMixBuilder({ catalogue, cart, announce, checkout, storage }));
   const summary = createOrderSummary({ catalogue, cart, announce, checkout });
   workflow.append(shopping, summary.element);
-  document.querySelector('#main').replaceChildren(createHero(products), createSignConstructionSection(), workflow);
+  document.querySelector('#main').replaceChildren(createHero(products), createWhyHandyman(), workflow);
   document.querySelector('#main').after(createFooter());
 }
 
 start().catch(() => {
   const message = document.createElement('p');
   message.className = 'container startup-message';
-  message.textContent = 'The product catalogue could not be loaded. Reload this page to try again.';
+  message.textContent = t('The product catalogue could not be loaded. Reload this page to try again.');
   message.setAttribute('role', 'alert');
   document.querySelector('#main').replaceChildren(message);
 });

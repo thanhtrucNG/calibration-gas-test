@@ -1,0 +1,101 @@
+/* Gas mixture builder (components/mix-builder.js). Sizes follow the template tokens: 16px values,
+   14px labels/hints, 48px inputs, 8 / 12 / 16 / 24px spacing. Steps reuse .configuration-step. */
+.mix-builder .configuration-steps { display: grid; gap: 16px; }
+.mix-builder .step-choices { display: grid; gap: 16px; }
+.mix-label { margin: 0; color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.mix-label + * { margin-top: -8px; }
+
+/* Standard mixtures: quick-start chips. */
+.mix-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mix-preset {
+  display: grid; gap: 4px; min-height: 44px; padding: 12px 16px; text-align: left;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--navy);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.mix-preset:hover { border-color: var(--navy); }
+.mix-preset[aria-pressed='true'] { border-color: var(--accent-dark); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-dark); }
+.mix-preset-name { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.mix-preset-detail { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* One row per gas: name · value · unit · remove, then the % vol equivalent and any error. */
+.mix-rows { display: grid; gap: 8px; }
+.mix-rows:empty { display: none; }
+.mix-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 104px 44px; align-items: center; gap: 4px 12px;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fbfdfe;
+}
+.mix-gas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.mix-gas-formula { color: var(--navy); font-size: 16px; font-weight: 700; }
+.mix-gas-name { color: var(--muted); font-size: 14px; }
+.mix-value, .mix-unit, .mix-add-select {
+  height: 48px; min-width: 0; padding: 0 12px; border: 1px solid #a6b5c0; border-radius: 6px;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px;
+}
+.mix-value { text-align: right; font-variant-numeric: tabular-nums; }
+.mix-value[aria-invalid='true'] { border-color: var(--accent-dark); }
+.mix-remove {
+  width: 44px; height: 44px; border: 1px solid transparent; border-radius: 6px; background: transparent;
+  color: var(--muted); font-size: 20px; line-height: 1;
+}
+.mix-remove:hover { border-color: var(--line); color: var(--accent-dark); }
+.mix-row-vol, .mix-row-error { grid-column: 2 / 4; margin: 0; font-size: 14px; line-height: 1.5; text-align: right; }
+.mix-row-vol { color: var(--muted); }
+.mix-row-error { color: var(--accent-dark); }
+.mix-row-vol:empty, .mix-row-error:empty { display: none; }
+
+.mix-add { display: grid; grid-template-columns: auto minmax(0, 320px); align-items: center; gap: 12px; }
+.mix-add-label { color: var(--navy); font-size: 14px; font-weight: 600; }
+.mix-add-select:disabled { opacity: .55; }
+
+.mix-balance { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Total: bar fills with the gases' share; the rest is the balance gas. */
+.mix-total { display: grid; gap: 8px; padding: 12px 16px; border-radius: 6px; background: #edf3f7; }
+.mix-total-bar { height: 8px; overflow: hidden; border-radius: 999px; background: #fff; }
+.mix-total-fill { display: block; height: 100%; width: 0; background: var(--navy); transition: width .15s ease; }
+.mix-total.is-over .mix-total-fill { background: var(--accent-dark); }
+.mix-total-text { margin: 0; color: var(--navy); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mix-total-text:empty { display: none; }
+.mix-total-error { margin: 0; color: var(--accent-dark); font-size: 14px; }
+.mix-total-error:empty { display: none; }
+.mix-note { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* Cylinder sizes: three cards with material and the price for the current mixture. */
+.mix-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mix-size { display: grid; gap: 4px; padding: 12px 40px 12px 16px; text-align: left; }
+.mix-size .option-label { font-size: 16px; font-weight: 700; }
+.mix-size .option-detail { color: var(--muted); font-size: 14px; }
+.mix-size-price { color: var(--navy); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mix-size-price:empty { display: none; }
+.mix-size .option-check { position: absolute; top: 12px; right: 16px; }
+
+@media (prefers-reduced-motion: reduce) { .mix-total-fill, .mix-preset { transition: none; } }
+@media (max-width: 1023.98px) {
+  .mix-row { grid-template-columns: minmax(0, 1fr) 120px 96px 44px; }
+}
+@media (max-width: 767.98px) {
+  .mix-presets, .mix-sizes { grid-template-columns: 1fr; }
+  .mix-row { grid-template-columns: minmax(0, 1fr) 96px 44px; }
+  .mix-gas { grid-column: 1 / -1; }
+  .mix-row .mix-value { grid-column: 1; }
+  .mix-row-vol, .mix-row-error { grid-column: 1 / -1; text-align: left; }
+  .mix-add { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* Sixth tile: "+ Custom mixture" — dashed border so it reads as "start your own" rather than a product. */
+.mix-preset-custom { border-style: dashed; border-color: #8fa3b3; background: #f7fafc; }
+.mix-preset-custom .mix-preset-name { color: var(--accent-dark); }
+.mix-preset-custom[aria-pressed='true'] { border-style: solid; }
+
+.mix-total-error.is-hint { color: var(--muted); }
+
+/* Balance gas: 5 common gases + "Other (write your own)" with a text box underneath. */
+.mix-balance-other { display: grid; grid-template-columns: auto minmax(0, 320px); align-items: center; gap: 8px 12px; }
+.mix-balance-other[hidden] { display: none; }
+.mix-balance-input { text-align: left; }
+.mix-balance-other .mix-row-error { grid-column: 2; text-align: left; }
+.mix-balance-conflict { text-align: left; }
+@media (max-width: 767.98px) {
+  .mix-balance-other { grid-template-columns: 1fr; }
+  .mix-balance-other .mix-row-error { grid-column: 1; }
+}
