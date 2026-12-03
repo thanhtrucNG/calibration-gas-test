@@ -19,6 +19,16 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 
 ## Recent changes — 2026-12-02
 
+### Gas mixture options (from the 2026-12-02 gas advice)
+- **Balance gases:** N₂, **Không khí (Air)**, **Không khí zero (Zero air)**, Ar, He, H₂. "Khác / Other" was removed (custom balance gases go through Contact Sales).
+- **Gases (23):** grouped in the "Thêm khí" list as Khí độc · Khí cháy / LEL · Oxy & CO₂ · VOC / PID. Added n-butane, ethane, benzene, toluene, xylene, n-hexane. **HCN removed** from online ordering.
+- **On request (contact sales):** HCN, PH₃, ClO₂, N₂O (`ON_REQUEST_GASES`). O₃ not offered (cannot be bottled).
+- **Starter tiles** (custom mixtures, any size; ⚠ typical values, sales to confirm): 4-gas detector CH₄ 2.5% · O₂ 18% · CO 100 ppm · H₂S 25 ppm / N₂; LEL CH₄ 2.5% / Air; PID isobutylene 100 ppm / Air (`STARTERS`).
+- **Guidance** under the builder: choose concentrations by detector model / range / sensor; on-request gases; other sizes (1–34 L), valves, ISO 17025 / 17034 / NIST certificates → contact sales.
+- **Step 3 note on custom mixtures:** feasibility is confirmed before filling; **100% refund if it cannot be made** (business commitment — confirm with management).
+- **Catalogue:** gases grouped, on-request/options note added; hero 4 mm shorter so it stays one A4 page.
+- Placeholder price per gas also applies to the new gases (`CUSTOM_PRICING.gasVND`).
+
 ### Catalogue restyled to match handyman.vn
 - **Catalogue only** — the landing page keeps its navy/ocean theme.
 - Hull red **#9E160D** (hero overlay, accents, prices), ink #212529, **Oswald** for headings/labels (Google Fonts), square corners, light-grey (#CED4DA) contacts footer. Layout unchanged; the 5-fact strip was removed.

@@ -4,7 +4,7 @@ import { formatPrice, getProductName, getProductPrice } from '../lib/storefront.
 import { productCode, productCylinder, productProfile } from '../lib/product-profile.js';
 import { markNextLockedStep } from '../lib/locked-steps.js';
 import { scrollToElement } from '../lib/scroll.js';
-import { GASES, BALANCE_GASES, BALANCE_OTHER, BALANCE_TEXT_MAX, CYLINDERS, PRESETS, MAX_GASES } from '../data/custom-mix.js';
+import { GASES, GAS_GROUPS, ON_REQUEST_GASES, BALANCE_GASES, BALANCE_OTHER, BALANCE_TEXT_MAX, CYLINDERS, PRESETS, STARTERS, MAX_GASES } from '../data/custom-mix.js';
 import {
   gasById, isBalanceId, balanceLabel as balanceShort, balanceError, unitsFor, unitLabel, toVolPercent, componentError, checkMixture,
   formatComposition, formatVol, resolveMixProduct, saveCustomProducts,
@@ -62,7 +62,24 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     presetButtons.set(familyId, button);
     presets.append(button);
   }
-  // Sixth tile: start an empty mixture and pick every gas yourself.
+  // Starter tiles for common detectors (custom mixtures, any size).
+  const starterButtons = new Map();
+  for (const starter of STARTERS) {
+    const button = element('button', 'mix-preset mix-preset-starter');
+    button.type = 'button';
+    button.append(element('span', 'mix-preset-name', `${starter[`name_${language}`]}: ${formatComposition(starter.components, language)}`),
+      element('span', 'mix-preset-detail', `${t('Balance')} ${balanceShort(starter.balance, '', language)} · ${CYLINDERS.map(c => c.size).join(' / ')}`));
+    button.addEventListener('click', () => {
+      state.components = starter.components.map(c => ({ ...c, value: String(c.value) }));
+      state.balance = starter.balance;
+      state.custom = true;
+      renderRows(); update();
+      announce(t('Standard mixture loaded. You can change it.'));
+    });
+    starterButtons.set(starter.id, button);
+    presets.append(button);
+  }
+  // Last tile: start an empty mixture and pick every gas yourself.
   const customTile = element('button', 'mix-preset mix-preset-custom');
   customTile.type = 'button';
   customTile.append(element('span', 'mix-preset-name', `+ ${t('Custom mixture')}`),
@@ -93,7 +110,8 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
 
   const balanceLabel = element('p', 'mix-label', t('Balance gas'));
   const balanceOptions = element('div', 'attribute-options mix-balance');
-  const balanceButtons = [...BALANCE_GASES, { id: BALANCE_OTHER, name_en: 'Other (write your own)' }].map(gas => {
+  // The "Other (write your own)" balance option was removed 2026-12-02: custom balance gases are ordered via Contact Sales.
+  const balanceButtons = BALANCE_GASES.map(gas => {
     const button = element('button', 'attribute-option');
     button.type = 'button';
     button.dataset.value = gas.id;
@@ -123,6 +141,13 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   otherInput.addEventListener('blur', () => { otherTouched = true; update(); });
   otherWrap.append(otherLabel, otherInput, otherError);
   const balanceConflict = element('p', 'mix-row-error mix-balance-conflict');
+  // Guidance (2026-12-02 gas advice): concentrations follow the detector; special gases and options go via sales.
+  const guidance = element('ul', 'mix-guidance');
+  for (const text of [
+    t('Choose concentrations to match your detector model, measuring range and sensor type. Not sure? Contact sales.'),
+    `${t('On request, contact sales')}: ${ON_REQUEST_GASES.join(', ')}.`,
+    t('Other cylinder sizes (1 L, 2 L, 5 L, 34 L), valves and certificates (ISO 17025, ISO 17034, NIST-traceable): contact sales.'),
+  ]) guidance.append(element('li', '', text));
 
   const total = element('div', 'mix-total');
   total.setAttribute('aria-live', 'polite');
@@ -132,7 +157,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   const totalText = element('p', 'mix-total-text');
   const totalError = element('p', 'mix-total-error');
   total.append(bar, totalText, totalError);
-  mixStep.content.append(presetLabel, presets, gasesLabel, rows, addWrap, balanceLabel, balanceOptions, otherWrap, balanceConflict, total);
+  mixStep.content.append(presetLabel, presets, gasesLabel, rows, addWrap, balanceLabel, balanceOptions, otherWrap, balanceConflict, total, guidance);
 
   // ---- Step 2: cylinder size --------------------------------------------------------------
   const sizeStep = step(2, t('Choose cylinder size'), 'size');
@@ -167,7 +192,8 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   const productTitle = element('h3', 'result-title');
   const cylinderLine = element('p', 'result-impa');
   const kindLine = element('p', 'result-reference');
-  copy.append(productTitle, cylinderLine, kindLine);
+  const customNote = element('p', 'mix-custom-note', t('Custom mixtures are checked for feasibility before filling. If we cannot make it, you get a 100% refund.'));
+  copy.append(productTitle, cylinderLine, kindLine, customNote);
   const form = element('form', 'edition-controls');
   const price = element('div', 'result-price');
   const priceValue = element('strong');
@@ -270,11 +296,16 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     const used = new Set(state.components.map(c => c.gas));
     const placeholder = element('option', '', t('Choose a gas…'));
     placeholder.value = '';
-    add.replaceChildren(placeholder, ...GASES.filter(gas => !used.has(gas.id)).map(gas => {
-      const option = element('option', '', `${gas.formula} — ${nameOf(gas)}`);
-      option.value = gas.id;
-      return option;
-    }));
+    add.replaceChildren(placeholder, ...GAS_GROUPS.map(group => {
+      const optgroup = element('optgroup');
+      optgroup.label = group[`name_${language}`];
+      optgroup.append(...GASES.filter(gas => gas.group === group.id && !used.has(gas.id)).map(gas => {
+        const option = element('option', '', `${gas.formula} — ${nameOf(gas)}`);
+        option.value = gas.id;
+        return option;
+      }));
+      return optgroup;
+    }).filter(optgroup => optgroup.children.length));
     add.value = '';
     add.disabled = state.components.length >= MAX_GASES;
   }
@@ -316,7 +347,10 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
       button.setAttribute('aria-pressed', String(sameAsPreset));
     }
     // The custom tile is lit once chosen, or whenever the gases match no standard mixture.
-    const anyPreset = [...presetButtons.values()].some(button => button.getAttribute('aria-pressed') === 'true');
+    const sameMix = components => JSON.stringify(components.map(c => [c.gas, toVolPercent(c)]).sort())
+      === JSON.stringify(state.components.map(c => [c.gas, toVolPercent(c)]).sort());
+    for (const starter of STARTERS) starterButtons.get(starter.id).setAttribute('aria-pressed', String(state.balance === starter.balance && sameMix(starter.components)));
+    const anyPreset = [...presetButtons.values(), ...starterButtons.values()].some(button => button.getAttribute('aria-pressed') === 'true');
     customTile.setAttribute('aria-pressed', String(!anyPreset && (state.custom || state.components.length > 0)));
 
     const spec = { components: state.components, balance: state.balance, balanceText: state.balanceText, size: state.size };
@@ -337,6 +371,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     if (mixProduct) {
       productTitle.textContent = getProductName(mixProduct, language);
       cylinderLine.textContent = `${productCylinder(mixProduct)} · ${t('refillable')}`;
+      customNote.hidden = !mixProduct.custom_spec;
       kindLine.textContent = mixProduct.custom_spec ? `${t('Custom mixture')} · ${t('Ref.')} ${mixProduct.id}` : `${t('Standard mixture')} · ${productCode(mixProduct)}`;
       const p = getProductPrice(mixProduct, language);
       priceValue.textContent = formatPrice(p.amount, p.currency);
@@ -359,7 +394,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
         return {
           components: saved.components.filter(c => gasById(c.gas) && unitsFor(gasById(c.gas)).includes(c.unit))
             .map(c => ({ gas: c.gas, value: String(c.value ?? ''), unit: c.unit })).slice(0, MAX_GASES),
-          balance: isBalanceId(saved.balance) ? saved.balance : 'n2',
+          balance: isBalanceId(saved.balance) && saved.balance !== BALANCE_OTHER ? saved.balance : 'n2',
           balanceText: typeof saved.balanceText === 'string' ? saved.balanceText.slice(0, BALANCE_TEXT_MAX) : '',
           size: CYLINDERS.some(c => c.size === saved.size) ? saved.size : null,
           custom: saved.custom === true,

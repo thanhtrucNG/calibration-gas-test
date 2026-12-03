@@ -143,6 +143,10 @@ const vi = {
   'Standard mixture': 'Hỗn hợp tiêu chuẩn', 'Custom mixture': 'Hỗn hợp tùy chỉnh', 'Ref.': 'Mã tham chiếu',
   'Standard mixture loaded. You can change it.': 'Đã chọn hỗn hợp tiêu chuẩn. Bạn có thể điều chỉnh.',
   'Choose your own gases and concentrations': 'Tự chọn loại khí và nồng độ',
+  'Choose concentrations to match your detector model, measuring range and sensor type. Not sure? Contact sales.': 'Nồng độ nên chọn theo model máy, dải đo và loại cảm biến. Chưa chắc? Liên hệ sales.',
+  'On request, contact sales': 'Theo yêu cầu, liên hệ sales',
+  'Other cylinder sizes (1 L, 2 L, 5 L, 34 L), valves and certificates (ISO 17025, ISO 17034, NIST-traceable): contact sales.': 'Dung tích khác (1 L, 2 L, 5 L, 34 L), van và chứng nhận (ISO 17025, ISO 17034, truy xuất NIST): liên hệ sales.',
+  'Custom mixtures are checked for feasibility before filling. If we cannot make it, you get a 100% refund.': 'Hỗn hợp tùy chỉnh sẽ được xác nhận khả năng phối trước khi nạp; nếu không phối được, hoàn tiền 100%.',
   'gases to mix': 'loại khí để phối', 'gases': 'loại khí', '% vol': '% thể tích',
   // Page title and meta description (index.html carries the Vietnamese ones; main.js sets them per language).
   'Calibration Gas for Gas Detectors | Handyman': 'Khí chuẩn cho thiết bị đo khí | Handyman',

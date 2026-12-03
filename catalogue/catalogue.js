@@ -4,7 +4,7 @@ import { element } from '../src/lib/dom.js';
 import { language, t } from '../src/lib/locale.js';
 import { discounted } from '../src/lib/pricing.js';
 import { formatPrice } from '../src/lib/storefront.js';
-import { GASES, BALANCE_GASES, CYLINDERS } from '../src/data/custom-mix.js';
+import { GASES, GAS_GROUPS, ON_REQUEST_GASES, BALANCE_GASES, CYLINDERS } from '../src/data/custom-mix.js';
 import { createFooter } from '../src/components/footer.js';
 
 const vi = language === 'vi';
@@ -61,30 +61,33 @@ async function build() {
   custom.append(element('h2', 'cat-h2', L('Custom mixtures — build your own', 'Hỗn hợp tùy chỉnh — tự phối')),
     element('p', 'cat-lead', L('Choose up to 10 gases and set each concentration in % or ppm (total up to 100%). The rest is filled with your balance gas. Order and see the price online.',
       'Chọn tối đa 10 loại khí, đặt nồng độ từng khí theo % hoặc ppm (tổng tối đa 100%). Phần còn lại là khí nền bạn chọn. Đặt hàng và xem giá trực tuyến.')));
-  const columns = element('div', 'cat-columns');
-  const gasCol = element('div');
-  gasCol.append(element('h3', 'cat-h3', L('Gases', 'Các khí')));
-  const gasList = element('ul', 'cat-chips');
-  for (const gas of GASES) {
-    const chip = element('li', 'cat-chip');
-    chip.append(element('strong', '', gas.formula), ` ${nameOf(gas)}`);
-    gasList.append(chip);
+  // Redesigned 2026-12-02: one column per gas group (formula + name per line), then a strip of options.
+  const gasGrid = element('div', 'cat-gas-grid');
+  for (const group of GAS_GROUPS) {
+    const col = element('div', 'cat-gas-col');
+    col.append(element('h3', 'cat-h3', vi ? group.name_vi : group.name_en));
+    const list = element('ul', 'cat-gas-list');
+    for (const gas of GASES.filter(item => item.group === group.id)) {
+      const row = element('li');
+      row.append(element('strong', '', gas.formula), element('span', '', nameOf(gas)));
+      list.append(row);
+    }
+    col.append(list);
+    gasGrid.append(col);
   }
-  gasCol.append(gasList);
-  const sideCol = element('div', 'cat-side');
-  sideCol.append(element('h3', 'cat-h3', t('Balance gas')));
-  const balanceList = element('ul', 'cat-chips');
-  for (const gas of BALANCE_GASES) balanceList.append(element('li', 'cat-chip', nameOf(gas)));
-  balanceList.append(element('li', 'cat-chip', L('Other gas on request', 'Khí khác theo yêu cầu')));
-  sideCol.append(balanceList, element('h3', 'cat-h3', L('Cylinders (all refillable)', 'Bình (tất cả nạp lại được)')));
-  // Every size in carbon steel or aluminium; the material is not listed per size for now.
-  const cylList = element('ul', 'cat-cyls');
-  const sizes = element('li');
-  sizes.append(element('strong', '', CYLINDERS.map(c => c.size).join(' · ')));
-  cylList.append(sizes, element('li', '', vi ? CYLINDERS[0].material_vi : CYLINDERS[0].material_en));
-  sideCol.append(cylList);
-  columns.append(gasCol, sideCol);
-  custom.append(columns);
+  const options = element('dl', 'cat-options');
+  for (const [term, value] of [
+    [t('Balance gas'), BALANCE_GASES.map(nameOf).join(' · ')],
+    [L('Cylinders', 'Bình'), `${CYLINDERS.map(c => c.size).join(' · ')} — ${(vi ? CYLINDERS[0].material_vi : CYLINDERS[0].material_en).toLowerCase()}, ${L('refillable', 'nạp lại được')}`],
+    [L('On request', 'Theo yêu cầu'), `${ON_REQUEST_GASES.join(', ')} · ${L('other balance gases, sizes 1–34 L, valves, ISO 17025 / 17034 / NIST certificates', 'khí nền khác, dung tích 1–34 L, van, chứng nhận ISO 17025 / 17034 / NIST')}`],
+  ]) {
+    const cell = element('div');
+    cell.append(element('dt', '', term), element('dd', '', value));
+    options.append(cell);
+  }
+  custom.append(gasGrid, options, element('p', 'cat-note', L(
+    'Choose concentrations to match your detector model, range and sensor. Custom mixtures are checked for feasibility before filling. On-request items: contact sales.',
+    'Nồng độ chọn theo model máy, dải đo và cảm biến. Hỗn hợp tùy chỉnh được xác nhận khả năng phối trước khi nạp. Hạng mục theo yêu cầu: liên hệ sales.')));
 
   const footer = createFooter();
   footer.classList.add('cat-footer');
