@@ -9,6 +9,7 @@ import { discounted } from './lib/pricing.js';
 import { loadCustomProducts } from './lib/custom-mix.js';
 import { productProfile } from './lib/product-profile.js';
 import { createMixBuilder } from './components/mix-builder.js';
+import { createFinalCta } from './components/final-cta.js';
 import { createCatalogue } from './lib/product-catalogue.js';
 import { createCartStore } from './cart/cart-store.js';
 import { checkoutConfig } from './checkout/config.js';
@@ -92,7 +93,7 @@ async function start() {
   shopping.append(createMixBuilder({ catalogue, cart, announce, checkout, storage }));
   const summary = createOrderSummary({ catalogue, cart, announce, checkout });
   workflow.append(shopping, summary.element);
-  document.querySelector('#main').replaceChildren(createHero(products), createWhyHandyman(), workflow);
+  document.querySelector('#main').replaceChildren(createHero(products), createWhyHandyman(), workflow, createFinalCta());
   document.querySelector('#main').after(createFooter());
 }
 

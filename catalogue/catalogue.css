@@ -173,3 +173,20 @@ body, .sheet { font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; colo
 .cat-footer .footer-title { color: var(--hm-red); font-weight: 600; letter-spacing: .05em; }
 .cat-footer a.footer-link { color: var(--hm-ink); }
 .cat-footer .footer-link-icon { color: var(--hm-blue); }
+
+/* No separating lines (2026-12-04): drop rules and box borders; spacing and light fills do the grouping. */
+.cat-header, .cat-footer .footer-band { border: 0; }
+.cat-block { border: 0; padding-left: 0; padding-right: 0; }
+.cat-gas-col .cat-h3 { border-bottom: 0; padding-bottom: 0; }
+.cat-table td { border-bottom: 0; }
+.cat-table tbody tr:nth-child(even) td { background: #f7f6f6; }
+.cat-options > div { border-left: 0; }
+.cat-chip { border: 0; background: #f2f2f2; }
+
+/* No white panels (2026-12-04): everything sits on the Paper sheet; fills darkened slightly to stay visible on it. */
+.cat-header, .cat-block, .cat-footer .footer-band { background: transparent; }
+.cat-table tbody tr:nth-child(even) td { background: #ecebeb; }
+.cat-chip { background: #e9e8e8; }
+.cat-options { background: #ecebeb; }
+/* The hero now carries the site's SEO heading (2026-12-04), which is longer: wrap it inside the blue half. */
+.cat-hero h1 { white-space: normal; font-size: 20pt; line-height: 1.15; }

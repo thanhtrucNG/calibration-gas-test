@@ -105,3 +105,59 @@
 .mix-custom-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .mix-limit { margin-left: 8px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .mix-limit.is-full { color: var(--accent-dark); font-weight: 600; }
+
+/* ---- Spec 2026-12-04: purchase stepper, step descriptions, advisory block, final CTA ---- */
+.purchase-stepper { margin: 0 0 20px; overflow-x: auto; scrollbar-width: none; }
+.purchase-stepper::-webkit-scrollbar { display: none; }
+.purchase-stepper-list { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; min-width: max-content; }
+.purchase-stepper-item { flex: 1 1 0; display: flex; align-items: center; min-width: 120px; }
+.purchase-stepper-item:not(:last-child)::after { content: ''; flex: 1; height: 2px; margin: 0 8px; background: var(--line); }
+.purchase-stepper-item[data-progress="complete"]:not(:last-child)::after { background: var(--navy); }
+.purchase-stepper-button { display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--text-sm); white-space: nowrap; cursor: pointer; }
+.purchase-stepper-button:disabled { cursor: default; }
+.purchase-stepper-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); font-weight: 700; flex: none; }
+.purchase-stepper-item[data-progress="current"] .purchase-stepper-button { color: var(--text); font-weight: 700; }
+.purchase-stepper-item[data-progress="current"] .purchase-stepper-dot { background: var(--accent-action); color: #fff; box-shadow: none; }
+.purchase-stepper-item[data-progress="complete"] .purchase-stepper-button { color: var(--navy); }
+.purchase-stepper-item[data-progress="complete"] .purchase-stepper-dot { background: var(--navy); color: #fff; box-shadow: none; }
+.step-description { margin: 0 0 12px; color: var(--muted); font-size: var(--text-sm); }
+.mix-guidance-box { margin-top: 16px; padding: 12px 16px; background: var(--background); border-radius: var(--radius-sm); }
+.mix-guidance-title { margin: 0 0 6px; font-weight: 700; font-size: var(--text-sm); }
+.mix-guidance-box .mix-guidance { margin: 0; }
+.mix-next { margin-top: 16px; }
+.mix-next:disabled { opacity: .45; cursor: not-allowed; }
+.final-cta { padding: 56px 0; background: var(--background); text-align: center; }
+.final-cta-title { margin: 0 0 8px; }
+.final-cta-text { margin: 0 auto 20px; max-width: 560px; color: var(--muted); }
+.final-cta-sales { margin: 16px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.final-cta-sales a { color: inherit; text-decoration: underline; }
+
+/* Wizard (2026-12-04): one step on screen at a time, no step boxes; the bar above names the steps. */
+.is-wizard .configuration-steps, .is-wizard .order-completion { display: contents; }
+.is-wizard .configuration-step:not(.is-active-step) { display: none; }
+.is-wizard .configuration-step, .is-wizard .configuration-step[data-state] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-wizard .configuration-step legend { padding: 0; margin-bottom: 4px; }
+.is-wizard .configuration-step .step-number { display: none; }
+.wizard-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.wizard-pager .wizard-next { margin-left: auto; }
+.wizard-pager .button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Clearer mixture bar (2026-12-04): taller, two coloured segments, legend with keys. */
+.mix-total-bar { display: flex; height: 18px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #c9d6e0; }
+.mix-total-fill { flex: none; border-radius: 0; }
+.mix-total-fill.has-gas { min-width: 6px; }
+.mix-total-balance { flex: 1; background: #9cc3e0; }
+.mix-total.is-over .mix-total-balance { display: none; }
+.mix-total-text { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; font-weight: 500; }
+.mix-legend { display: inline-flex; align-items: center; gap: 6px; }
+.mix-legend strong { font-weight: 700; }
+.mix-legend-key { width: 12px; height: 12px; border-radius: 2px; background: var(--navy); }
+.mix-legend-balance .mix-legend-key { background: #9cc3e0; }
+.mix-total.is-over .mix-legend-gas .mix-legend-key { background: var(--accent-dark); }
+.final-cta { padding: 24px 0; }
+.final-cta-sales { margin: 0; }
+/* No cards inside the wizard (2026-12-04): checkout steps, review photo panel and divider. */
+.is-wizard #contact-shipping:not([data-state='locked']),
+.is-wizard #order-payment:not([data-state='locked']) { padding: 0; border: 0; background: none; box-shadow: none; }
+.is-wizard .edition-purchase .product-image { background: none; padding: 0; }
+.is-wizard .edition-controls { border-top: 0; padding-top: 0; }

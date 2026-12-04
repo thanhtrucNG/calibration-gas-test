@@ -487,3 +487,17 @@ a.contact-chat-link,
 .shopping-main > .configurator { border-top: 0; padding-top: 0; }
 @media (max-width: 1023.98px) { .shopping-layout { padding-top: 64px; } }
 @media (max-width: 767.98px) { .shopping-layout { margin-top: 0; padding-top: 48px; } }
+
+/* Three facts on one line (2026-12-04). */
+@media (min-width: 768px) {
+  .hero-facts { grid-template-columns: repeat(2, max-content); gap: 0 28px; padding: 14px 20px; }
+  .hero-fact { gap: 10px; }
+  .hero-fact-icon { flex-basis: 36px; width: 36px; height: 36px; }
+  .hero-fact-icon svg { width: 20px; height: 20px; }
+  .hero-fact-value { font-size: 17px; }
+}
+@media (max-width: 767.98px) {
+  .hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+  .hero-fact { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .hero-fact-value { font-size: 13px; white-space: normal; }
+}

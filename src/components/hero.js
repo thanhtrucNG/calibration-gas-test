@@ -25,13 +25,13 @@ function factIcon(name) {
   return box;
 }
 
+// Counts come from the configurator data (spec 2026-12-04): gas count rounded down to tens, e.g. 33 → "30+".
+export const gasCountLabel = () => `${Math.floor(GASES.length / 10) * 10}+`;
+
 function createFacts(products) {
-  const sizes = CYLINDERS.map(cylinder => parseFloat(cylinder.size));
   const facts = [
-    ['flask', `${GASES.length} ${t('gases')}`, t('gases to mix'), `${GASES.length} ${t('gases to mix')}`],
-    ['cylinder', `${sizes.join(' · ')} L`, t('cylinder sizes')],
-    ['valve', t('BS4 valve'), t('supplied')],
-    ['shield', t('12 months'), t('stability / expiry')],
+    ['flask', `${gasCountLabel()} ${t('gas types')}`, ''],
+    ['shield', t('Custom mixtures'), ''],
   ];
   const list = element('ul', 'hero-facts');
   for (const [name, value, label, spoken = `${value} ${label}`] of facts) {
@@ -96,7 +96,8 @@ export function createHero(products = []) {
   eyebrow.append(`${productProfile.brand} `, element('span', 'eyebrow-accent', 'BY HANDYMAN'));
   const title = element('h1', '', t('CALIBRATION GAS CYLINDERS'));
   title.id = 'hero-title';
-  const intro = element('p', 'hero-intro', t('Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.'));
+  const intro = element('p', 'hero-intro', t('Choose from {g} gas types, multiple concentrations and {s} cylinder sizes. Build a custom mixture for 4-gas detectors, LEL, PID and specialised calibration needs.')
+    .replace('{g}', gasCountLabel()).replace('{s}', CYLINDERS.length));
 
   const actions = element('div', 'hero-actions');
   const order = element('a', 'button button-primary hero-action');
@@ -110,9 +111,10 @@ export function createHero(products = []) {
     history.replaceState(null, '', '#find-your-sign');
   });
   const catalogue = element('a', 'button hero-action hero-action-secondary');
-  catalogue.append(element('span', '', t('Download catalogue')), icon('download'));
+  catalogue.append(element('span', '', t('View catalogue')), icon('arrow'));
   catalogue.href = `./${productProfile.catalogueURL}`;
-  catalogue.download = productProfile.catalogueFile;
+  catalogue.target = '_blank';
+  catalogue.rel = 'noopener';
   actions.append(order, catalogue);
   copy.append(eyebrow, title, intro, actions, createFacts(products));
 

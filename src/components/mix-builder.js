@@ -10,6 +10,7 @@ import {
   formatComposition, formatVol, resolveMixProduct, saveCustomProducts,
 } from '../lib/custom-mix.js';
 import { createQuantityStepper } from './quantity-stepper.js';
+import { createStepper } from './purchase-stepper.js';
 import { createOrderCompletion } from './order-completion.js';
 
 const STATE_KEY = 'calibration-gas.mix-builder.v1';
@@ -42,7 +43,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
 
   // ---- Step 1: build the mixture ----------------------------------------------------------
   // Order since 2026-12-03: 1 cylinder size → 2 mixture → 3 review (the price depends on the cylinder only).
-  const mixStep = step(2, t('Build your mixture'), 'mixture');
+  const mixStep = step(2, t('Build your mixture'), 'mixture', 'Select gas types, concentrations and balance gas yourself.');
   const presetLabel = element('p', 'mix-label', t('Start from a suggested mixture or build your own'));
   const presets = element('div', 'mix-presets');
   const presetButtons = new Map();
@@ -148,24 +149,30 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   otherWrap.append(otherLabel, otherInput, otherError);
   const balanceConflict = element('p', 'mix-row-error mix-balance-conflict');
   // Guidance (2026-12-02 gas advice): concentrations follow the detector; special gases and options go via sales.
+  // One compact advisory block (spec 2026-12-04).
+  const guidanceBox = element('div', 'mix-guidance-box');
   const guidance = element('ul', 'mix-guidance');
   for (const text of [
-    t('Choose concentrations to match your detector model, measuring range and sensor type. Not sure? Contact sales.'),
-    t('Other cylinder sizes, valves and certificates (ISO 17025, ISO 17034, NIST-traceable): contact sales.'),
+    t('Select the concentration according to the instrument model, measuring range and sensor type.'),
+    t('Multiple gases can be combined in the same mixture.'),
+    t('Some gases, cylinder sizes, valves or certifications may require separate availability checks.'),
   ]) guidance.append(element('li', '', text));
+  guidanceBox.append(element('p', 'mix-guidance-title', t('Before choosing a configuration')), guidance);
 
   const total = element('div', 'mix-total');
   total.setAttribute('aria-live', 'polite');
   const bar = element('div', 'mix-total-bar');
   const barFill = element('span', 'mix-total-fill');
-  bar.append(barFill);
+  // Two segments (2026-12-04): gases (navy, never thinner than a visible sliver) + balance gas (light blue).
+  const barBalance = element('span', 'mix-total-balance');
+  bar.append(barFill, barBalance);
   const totalText = element('p', 'mix-total-text');
   const totalError = element('p', 'mix-total-error');
   total.append(bar, totalText, totalError);
-  mixStep.content.append(presetLabel, presets, gasesLabel, rows, addWrap, balanceLabel, balanceOptions, otherWrap, balanceConflict, total, guidance);
+  mixStep.content.append(presetLabel, presets, gasesLabel, rows, addWrap, balanceLabel, balanceOptions, otherWrap, balanceConflict, total, guidanceBox);
 
   // ---- Step 2: cylinder size --------------------------------------------------------------
-  const sizeStep = step(1, t('Choose cylinder size'), 'size');
+  const sizeStep = step(1, t('Choose cylinder size'), 'size', 'Choose a cylinder size based on the selected configuration, expected usage and required quantity.');
   const sizeOptions = element('div', 'mix-sizes');
   const sizeButtons = CYLINDERS.map(cylinder => {
     const button = element('button', 'attribute-option mix-size');
@@ -177,10 +184,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     button.append(element('span', 'option-label', cylinder.size),
       element('span', 'option-detail', `${cylinder[`material_${language}`]} · ${t('refillable')}`), price, check);
     button.addEventListener('click', () => {
-      state.size = cylinder.size; update();
-      const review = reviewStep.root;
-      const bounds = review.getBoundingClientRect();
-      if (bounds.top < 110 || bounds.bottom > innerHeight - 100) scrollToElement(review);
+      state.size = cylinder.size; update(); // stays on step 1; the customer moves on with TIẾP TỤC
     });
     sizeOptions.append(button);
     return { button, price, size: cylinder.size };
@@ -188,7 +192,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   sizeStep.content.append(sizeOptions);
 
   // ---- Step 3: review and add ---------------------------------------------------------------
-  const reviewStep = step(3, t('Review and add'), 'review');
+  const reviewStep = step(3, t('Review and add'), 'review', 'Review the gas components, concentrations, balance gas, cylinder size and quantity before adding the product to your cart.');
   reviewStep.root.classList.add('edition-purchase'); // same image + details layout as the catalogue purchase card
   const identity = element('div', 'edition-identity');
   const imageSlot = element('div', 'edition-preview');
@@ -231,8 +235,9 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   });
 
   steps.append(sizeStep.root, mixStep.root, reviewStep.root);
+  section.insertBefore(createStepper(section), main);
 
-  function step(number, label, field) {
+  function step(number, label, field, description) {
     const root = element('fieldset', 'configuration-step');
     root.dataset.field = field;
     const legend = element('legend');
@@ -241,7 +246,9 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     const message = element('p', 'locked-message');
     message.id = `locked-${field}`;
     const content = element('div', 'step-choices');
-    root.append(legend, content, message);
+    root.append(legend);
+    if (description) root.append(element('p', 'step-description', t(description)));
+    root.append(content, message);
     return { root, legend, content, message };
   }
 
@@ -340,10 +347,18 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     balanceConflict.textContent = !isOther && balanceProblem ? t(balanceProblem) : '';
     const shortName = balanceShort(state.balance, state.balanceText, language) || '…';
     barFill.style.width = `${Math.min(100, check.total)}%`;
+    barFill.classList.toggle('has-gas', check.total > 0);
     total.classList.toggle('is-over', check.total > 100);
-    totalText.textContent = state.components.length
-      ? `${t('Gases')} ${formatVol(check.total, language)}% · ${t('Balance')} ${shortName} ${formatVol(Math.max(0, check.balance), language)}%`
-      : '';
+    // Legend with colour keys matching the two bar segments.
+    const legendItem = (kind, label, value) => {
+      const item = element('span', `mix-legend mix-legend-${kind}`);
+      item.append(element('span', 'mix-legend-key'), element('span', 'mix-legend-label', label), element('strong', '', `${value}%`));
+      return item;
+    };
+    totalText.replaceChildren(...(state.components.length ? [
+      legendItem('gas', t('Gases'), formatVol(check.total, language)),
+      legendItem('balance', `${t('Balance')} ${shortName}`, formatVol(Math.max(0, check.balance), language)),
+    ] : []));
     totalError.textContent = check.error && (check.total > 100 || !state.components.length || check.error.startsWith('Max')) ? t(check.error) : '';
     // An empty mixture is a starting point, not a mistake: show the message as a grey hint.
     totalError.classList.toggle('is-hint', !state.components.length);
@@ -371,7 +386,8 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     mixProduct = check.valid && state.size ? resolveMixProduct(spec, catalogue, productProfile.productImage) : null;
     setStepState(sizeStep, state.size ? 'complete' : 'current');
     setStepState(mixStep, !state.size ? 'locked' : check.valid ? 'complete' : 'current', 'Select a cylinder size first');
-    setStepState(reviewStep, !mixProduct ? 'locked' : 'current', state.size ? 'Complete your mixture first' : 'Select a cylinder size first');
+    // Step 3 is done once the cart holds something (it was always 'current' before, so it never got a ✓).
+    setStepState(reviewStep, !mixProduct ? 'locked' : cart.getItems().length ? 'complete' : 'current', state.size ? 'Complete your mixture first' : 'Select a cylinder size first');
     if (mixProduct) {
       productTitle.textContent = getProductName(mixProduct, language);
       cylinderLine.textContent = `${productCylinder(mixProduct)} · ${t('refillable')}`;
@@ -418,5 +434,6 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
 
   renderRows();
   update();
+  cart.subscribe(() => update()); // re-check step 3 when items are added or removed
   return section;
 }
