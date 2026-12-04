@@ -4,7 +4,7 @@ import { formatPrice, getProductName, getProductPrice } from '../lib/storefront.
 import { productCode, productCylinder, productProfile } from '../lib/product-profile.js';
 import { markNextLockedStep } from '../lib/locked-steps.js';
 import { scrollToElement } from '../lib/scroll.js';
-import { GASES, GAS_GROUPS, ON_REQUEST_GASES, BALANCE_GASES, BALANCE_OTHER, BALANCE_TEXT_MAX, CYLINDERS, PRESETS, STARTERS, MAX_GASES } from '../data/custom-mix.js';
+import { GASES, GAS_GROUPS, BALANCE_GASES, BALANCE_OTHER, BALANCE_TEXT_MAX, CYLINDERS, PRESETS, STARTERS, MAX_GASES } from '../data/custom-mix.js';
 import {
   gasById, isBalanceId, balanceLabel as balanceShort, balanceError, unitsFor, unitLabel, toVolPercent, componentError, checkMixture,
   formatComposition, formatVol, resolveMixProduct, saveCustomProducts,
@@ -41,8 +41,9 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   section.append(heading, main);
 
   // ---- Step 1: build the mixture ----------------------------------------------------------
-  const mixStep = step(1, t('Build your mixture'), 'mixture');
-  const presetLabel = element('p', 'mix-label', t('Start from a standard mixture or build your own'));
+  // Order since 2026-12-03: 1 cylinder size → 2 mixture → 3 review (the price depends on the cylinder only).
+  const mixStep = step(2, t('Build your mixture'), 'mixture');
+  const presetLabel = element('p', 'mix-label', t('Start from a suggested mixture or build your own'));
   const presets = element('div', 'mix-presets');
   const presetButtons = new Map();
   for (const [familyId, components] of Object.entries(PRESETS)) {
@@ -57,7 +58,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
       state.custom = false;
       if (!sizes.includes(state.size)) state.size = sizes[0];
       renderRows(); update();
-      announce(t('Standard mixture loaded. You can change it.'));
+      announce(t('Suggested mixture loaded. You can change it.'));
     });
     presetButtons.set(familyId, button);
     presets.append(button);
@@ -74,7 +75,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
       state.balance = starter.balance;
       state.custom = true;
       renderRows(); update();
-      announce(t('Standard mixture loaded. You can change it.'));
+      announce(t('Suggested mixture loaded. You can change it.'));
     });
     starterButtons.set(starter.id, button);
     presets.append(button);
@@ -91,8 +92,13 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     add.focus();
   });
   presets.append(customTile);
+  // No standard or suggested mixtures (2026-12-03): hide the tile row; customers start straight from "Add a gas".
+  presetLabel.hidden = presets.hidden = !Object.keys(PRESETS).length && !STARTERS.length;
 
   const gasesLabel = element('p', 'mix-label', t('Gases in your mixture'));
+  // The two limits, always visible (2026-12-03): up to MAX_GASES gases, total up to 100% per cylinder.
+  const limitHint = element('span', 'mix-limit');
+  gasesLabel.append(' ', limitHint);
   const rows = element('div', 'mix-rows');
   const addWrap = element('div', 'mix-add');
   const addLabel = element('label', 'mix-add-label', t('Add a gas'));
@@ -100,7 +106,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   add.id = 'mix-add-gas';
   addLabel.htmlFor = add.id;
   add.addEventListener('change', () => {
-    if (!add.value) return;
+    if (!add.value || state.components.length >= MAX_GASES) { add.value = ''; return; } // hard cap: 10 gases per cylinder
     const gas = gasById(add.value);
     state.components.push({ gas: gas.id, value: '', unit: gas.unit });
     renderRows(); update();
@@ -145,8 +151,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   const guidance = element('ul', 'mix-guidance');
   for (const text of [
     t('Choose concentrations to match your detector model, measuring range and sensor type. Not sure? Contact sales.'),
-    `${t('On request, contact sales')}: ${ON_REQUEST_GASES.join(', ')}.`,
-    t('Other cylinder sizes (1 L, 2 L, 5 L, 34 L), valves and certificates (ISO 17025, ISO 17034, NIST-traceable): contact sales.'),
+    t('Other cylinder sizes, valves and certificates (ISO 17025, ISO 17034, NIST-traceable): contact sales.'),
   ]) guidance.append(element('li', '', text));
 
   const total = element('div', 'mix-total');
@@ -160,7 +165,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   mixStep.content.append(presetLabel, presets, gasesLabel, rows, addWrap, balanceLabel, balanceOptions, otherWrap, balanceConflict, total, guidance);
 
   // ---- Step 2: cylinder size --------------------------------------------------------------
-  const sizeStep = step(2, t('Choose cylinder size'), 'size');
+  const sizeStep = step(1, t('Choose cylinder size'), 'size');
   const sizeOptions = element('div', 'mix-sizes');
   const sizeButtons = CYLINDERS.map(cylinder => {
     const button = element('button', 'attribute-option mix-size');
@@ -192,8 +197,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
   const productTitle = element('h3', 'result-title');
   const cylinderLine = element('p', 'result-impa');
   const kindLine = element('p', 'result-reference');
-  const customNote = element('p', 'mix-custom-note', t('Custom mixtures are checked for feasibility before filling. If we cannot make it, you get a 100% refund.'));
-  copy.append(productTitle, cylinderLine, kindLine, customNote);
+  copy.append(productTitle, cylinderLine); // kind line ("Custom mixture") and feasibility note removed 2026-12-03
   const form = element('form', 'edition-controls');
   const price = element('div', 'result-price');
   const priceValue = element('strong');
@@ -226,7 +230,7 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     } catch (error) { announce(error.message); }
   });
 
-  steps.append(mixStep.root, sizeStep.root, reviewStep.root);
+  steps.append(sizeStep.root, mixStep.root, reviewStep.root);
 
   function step(number, label, field) {
     const root = element('fieldset', 'configuration-step');
@@ -324,6 +328,8 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
       const vol = toVolPercent(component);
       row.querySelector('.mix-row-vol').textContent = !error && component.unit !== '%' ? `= ${formatVol(vol, language)}${t('% vol')}` : '';
     }
+    limitHint.textContent = `${state.components.length}/${MAX_GASES} ${t('gases')} · ${t('total max 100% per cylinder')}`;
+    limitHint.classList.toggle('is-full', state.components.length >= MAX_GASES);
     const isOther = state.balance === BALANCE_OTHER;
     balanceButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.value === state.balance)));
     otherWrap.hidden = !isOther;
@@ -357,22 +363,20 @@ export function createMixBuilder({ catalogue, cart, announce, checkout, storage 
     for (const option of sizeButtons) {
       option.button.setAttribute('aria-pressed', String(option.size === state.size));
       option.button.querySelector('.option-check').hidden = option.size !== state.size;
-      if (check.valid) {
-        const product = resolveMixProduct({ ...spec, size: option.size }, catalogue, productProfile.productImage);
-        const p = getProductPrice(product, language);
-        option.price.textContent = formatPrice(p.amount, p.currency);
-      } else option.price.textContent = '';
+      // Price not shown on the size cards (2026-12-03); it appears in step 3 and the order summary.
+      option.price.textContent = '';
+      option.price.hidden = true;
     }
 
     mixProduct = check.valid && state.size ? resolveMixProduct(spec, catalogue, productProfile.productImage) : null;
-    setStepState(mixStep, check.valid ? 'complete' : 'current');
-    setStepState(sizeStep, !check.valid ? 'locked' : state.size ? 'complete' : 'current', 'Complete your mixture first');
-    setStepState(reviewStep, !mixProduct ? 'locked' : 'current', 'Select a cylinder size first');
+    setStepState(sizeStep, state.size ? 'complete' : 'current');
+    setStepState(mixStep, !state.size ? 'locked' : check.valid ? 'complete' : 'current', 'Select a cylinder size first');
+    setStepState(reviewStep, !mixProduct ? 'locked' : 'current', state.size ? 'Complete your mixture first' : 'Select a cylinder size first');
     if (mixProduct) {
       productTitle.textContent = getProductName(mixProduct, language);
       cylinderLine.textContent = `${productCylinder(mixProduct)} · ${t('refillable')}`;
-      customNote.hidden = !mixProduct.custom_spec;
-      kindLine.textContent = mixProduct.custom_spec ? `${t('Custom mixture')} · ${t('Ref.')} ${mixProduct.id}` : `${t('Standard mixture')} · ${productCode(mixProduct)}`;
+      // No product code shown for now (2026-12-03).
+      kindLine.textContent = mixProduct.custom_spec ? t('Custom mixture') : `${t('Standard mixture')} · ${productCode(mixProduct)}`;
       const p = getProductPrice(mixProduct, language);
       priceValue.textContent = formatPrice(p.amount, p.currency);
       if (!imageSlot.firstChild) imageSlot.append(productImage(mixProduct, { eager: true }));

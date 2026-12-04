@@ -1,10 +1,10 @@
 // Calibration gas catalogue (A4, EN + VI). Reads the same data as the landing page:
-// products.json (list prices × PRICE_FACTOR), custom-mix.js (gases, balance gases, cylinders) and the site footer.
+// custom-mix.js (gases, balance gases, cylinders and their final prices) and the site footer.
 import { element } from '../src/lib/dom.js';
 import { language, t } from '../src/lib/locale.js';
-import { discounted } from '../src/lib/pricing.js';
+import { customPrice } from '../src/lib/custom-mix.js';
 import { formatPrice } from '../src/lib/storefront.js';
-import { GASES, GAS_GROUPS, ON_REQUEST_GASES, BALANCE_GASES, CYLINDERS } from '../src/data/custom-mix.js';
+import { GASES, GAS_GROUPS, BALANCE_GASES, CYLINDERS } from '../src/data/custom-mix.js';
 import { createFooter } from '../src/components/footer.js';
 
 const vi = language === 'vi';
@@ -12,8 +12,6 @@ const L = (en, viText) => (vi ? viText : en);
 const nameOf = item => (vi ? item.name_vi : item.name_en);
 
 async function build() {
-  const products = (await (await fetch('./src/data/products.json')).json())
-    .map(product => ({ ...product, prices: discounted(product.prices) }));
   const currency = vi ? 'VND' : 'USD';
   const sheet = document.querySelector('#sheet');
 
@@ -29,38 +27,37 @@ async function build() {
   const heroCopy = element('div', 'cat-hero-copy');
   const eyebrow = element('p', 'cat-eyebrow');
   eyebrow.append('CALIBRATION GAS ', element('span', '', 'BY HANDYMAN'));
-  heroCopy.append(eyebrow, element('h1', '', t('CALIBRATION GAS CYLINDERS')),
-    element('p', 'cat-hero-text', t('Cylinders for bump testing and calibrating gas detectors. Flexible in composition, concentration and size; refillable when needed.')));
+  heroCopy.append(eyebrow, element('h1', '', t('CALIBRATION GAS CYLINDERS'))); // intro sentence removed 2026-12-03
   hero.append(heroCopy);
 
-  // Standard mixtures: the 8 catalogue SKUs with the site's (discounted) prices.
+  // Prices by cylinder (2026-12-03): no standard mixtures; every mixture is built by the customer and
+  // priced by its cylinder only. Final prices (CUSTOM_PRICING), no product codes for now.
   const standard = element('section', 'cat-block');
-  standard.append(element('h2', 'cat-h2', L('Standard mixtures', 'Hỗn hợp tiêu chuẩn')));
+  standard.append(element('h2', 'cat-h2', L('Price by cylinder', 'Bảng giá theo bình')));
   const table = element('table', 'cat-table');
   const head = element('tr');
-  for (const label of [L('Mixture (balance N₂)', 'Hỗn hợp (nền N₂)'), L('Cylinder (refillable)', 'Bình (nạp lại được)'), L('Product code', 'Mã sản phẩm'), L('Unit price', 'Đơn giá')])
+  for (const label of [L('Cylinder (refillable)', 'Bình (nạp lại được)'), L('Material', 'Vật liệu'), L('Unit price', 'Đơn giá')])
     head.append(element('th', '', label));
   table.append(element('thead'));
   table.tHead.append(head);
   const body = element('tbody');
-  for (const product of products) {
+  for (const cylinder of CYLINDERS) {
     const row = element('tr');
-    const price = element('td', 'cat-price', formatPrice(product.prices[currency], currency));
-    row.append(element('td', 'cat-mix', vi ? product.composition_vi : product.composition_en),
-      element('td', 'cat-cyl', vi ? product.cylinder_vi : product.cylinder_en),
-      element('td', 'cat-code', product.barcode), price);
+    const price = customPrice({ size: cylinder.size });
+    row.append(element('td', 'cat-mix', cylinder.size), element('td', 'cat-cyl', vi ? cylinder.material_vi : cylinder.material_en),
+      element('td', 'cat-price', formatPrice(price[currency], currency)));
     body.append(row);
   }
   table.append(body);
   standard.append(table,
-    element('p', 'cat-note', L('Prices exclude VAT and shipping. Certificate of Analysis included. Preparation tolerance ±10%, certified accuracy ±2%, stability 12 months.',
-      'Giá chưa gồm VAT và phí vận chuyển. Kèm giấy chứng nhận phân tích. Dung sai pha chế ±10%, độ chính xác chứng nhận ±2%, sử dụng trong 12 tháng.')));
+    element('p', 'cat-note', L('One price per cylinder, whatever the gases and concentrations. Prices exclude VAT and shipping. Certificate of Analysis included. Preparation tolerance ±10%, certified accuracy ±2%, stability 12 months.',
+      'Một giá cho mỗi bình, bất kể loại khí và nồng độ. Giá chưa gồm VAT và phí vận chuyển. Kèm giấy chứng nhận phân tích. Dung sai pha chế ±10%, độ chính xác chứng nhận ±2%, sử dụng trong 12 tháng.')));
 
   // Custom mixtures: what the online builder offers.
   const custom = element('section', 'cat-block cat-custom');
-  custom.append(element('h2', 'cat-h2', L('Custom mixtures — build your own', 'Hỗn hợp tùy chỉnh — tự phối')),
-    element('p', 'cat-lead', L('Choose up to 10 gases and set each concentration in % or ppm (total up to 100%). The rest is filled with your balance gas. Order and see the price online.',
-      'Chọn tối đa 10 loại khí, đặt nồng độ từng khí theo % hoặc ppm (tổng tối đa 100%). Phần còn lại là khí nền bạn chọn. Đặt hàng và xem giá trực tuyến.')));
+  custom.append(element('h2', 'cat-h2', L('Custom mixtures', 'Hỗn hợp tùy chỉnh')),
+    element('p', 'cat-lead', L('Pick your gases, set each concentration in % or ppm and choose the balance gas. Order and see the price online.',
+      'Chọn loại khí, đặt nồng độ từng khí theo % hoặc ppm và chọn khí nền. Đặt hàng và xem giá trực tuyến.')));
   // Redesigned 2026-12-02: one column per gas group (formula + name per line), then a strip of options.
   const gasGrid = element('div', 'cat-gas-grid');
   for (const group of GAS_GROUPS) {
@@ -78,16 +75,20 @@ async function build() {
   const options = element('dl', 'cat-options');
   for (const [term, value] of [
     [t('Balance gas'), BALANCE_GASES.map(nameOf).join(' · ')],
-    [L('Cylinders', 'Bình'), `${CYLINDERS.map(c => c.size).join(' · ')} — ${(vi ? CYLINDERS[0].material_vi : CYLINDERS[0].material_en).toLowerCase()}, ${L('refillable', 'nạp lại được')}`],
-    [L('On request', 'Theo yêu cầu'), `${ON_REQUEST_GASES.join(', ')} · ${L('other balance gases, sizes 1–34 L, valves, ISO 17025 / 17034 / NIST certificates', 'khí nền khác, dung tích 1–34 L, van, chứng nhận ISO 17025 / 17034 / NIST')}`],
+    [L('Cylinders', 'Bình'), `${CYLINDERS.map(c => `${c.size} ${(vi ? c.material_vi : c.material_en).toLowerCase()}`).join(' · ')} — ${L('refillable', 'nạp lại được')}`],
+    [L('On request', 'Theo yêu cầu'), `${L('Other balance gases and sizes, valves, ISO 17025 / 17034 / NIST certificates', 'Khí nền và dung tích khác, van, chứng nhận ISO 17025 / 17034 / NIST')}`],
   ]) {
     const cell = element('div');
     cell.append(element('dt', '', term), element('dd', '', value));
     options.append(cell);
   }
-  custom.append(gasGrid, options, element('p', 'cat-note', L(
-    'Choose concentrations to match your detector model, range and sensor. Custom mixtures are checked for feasibility before filling. On-request items: contact sales.',
-    'Nồng độ chọn theo model máy, dải đo và cảm biến. Hỗn hợp tùy chỉnh được xác nhận khả năng phối trước khi nạp. Hạng mục theo yêu cầu: liên hệ sales.')));
+  // The two limits, highlighted (2026-12-03).
+  const rule = element('p', 'cat-rule');
+  rule.append(element('strong', '', L('Up to 10 gases per cylinder', 'Tối đa 10 loại khí mỗi bình')), ' · ',
+    element('strong', '', L('total up to 100%', 'tổng nồng độ tối đa 100%')), ' · ', L('the rest is your balance gas', 'phần còn lại là khí nền'));
+  custom.append(rule, gasGrid, options, element('p', 'cat-note', L(
+    'Choose concentrations to match your detector model, range and sensor. On-request items: contact sales.',
+    'Nồng độ chọn theo model máy, dải đo và cảm biến. Hạng mục theo yêu cầu: liên hệ sales.')));
 
   const footer = createFooter();
   footer.classList.add('cat-footer');

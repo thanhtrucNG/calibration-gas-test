@@ -17,7 +17,8 @@ const seen = new Set();
 const familyId = mixture => `CG-${mixture.id}`;
 const conceptId = mixture => `${mixture.category_id}:${mixture.id}`;
 
-const products = source.skus.map(sku => {
+// Archived SKUs (archived: true) stay in the source file for the record but are not published.
+const products = source.skus.filter(sku => !sku.archived).map(sku => {
   const mixture = mixtures.get(sku.mixture_id);
   const cylinder = source.cylinders[sku.cylinder];
   const basis = source.bases[sku.basis];
@@ -64,7 +65,8 @@ if (problems.length) {
   process.exit(1);
 }
 
-const families = source.mixtures.map(mixture => {
+const liveMixtures = source.mixtures.filter(mixture => products.some(product => product.product_family_id === familyId(mixture)));
+const families = liveMixtures.map(mixture => {
   const members = products.filter(product => product.product_family_id === familyId(mixture));
   return {
     id: familyId(mixture),
@@ -92,14 +94,14 @@ const taxonomy = {
 const configurator = {
   source: 'data-source/calibration-gas.json',
   branches: Object.fromEntries([...categories.keys()].map(id => [id, ['customer_category_id', 'config_concept', 'dimensions_display', 'edition']])),
-  concepts: source.mixtures.map(mixture => ({
+  concepts: liveMixtures.map(mixture => ({
     id: conceptId(mixture), category_id: mixture.category_id,
     label_en: mixture.label_en, label_vi: mixture.label_vi, labels_vi: [mixture.label_vi],
     detail_en: mixture.detail_en, detail_vi: mixture.detail_vi,
     family_ids: [familyId(mixture)],
   })),
   directions: [{ id: 'unspecified', label_en: 'Not applicable', label_vi: 'Không áp dụng' }],
-  families: source.mixtures.map(mixture => ({ product_family_id: familyId(mixture), config_concept: conceptId(mixture), config_direction: 'unspecified' })),
+  families: liveMixtures.map(mixture => ({ product_family_id: familyId(mixture), config_concept: conceptId(mixture), config_direction: 'unspecified' })),
 };
 
 const outputs = { 'products.json': products, 'families.json': families, 'taxonomy.json': taxonomy, 'configurator.json': configurator };

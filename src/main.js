@@ -85,7 +85,7 @@ async function start() {
   document.querySelector('.skip-link').textContent = t('Skip to order');
   // index.html is in Vietnamese (the default); the English page swaps in its own title and description.
   document.title = t('Calibration Gas for Gas Detectors | Handyman');
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('Certified calibration gas by Handyman: THF/Octane and multi-gas mixtures in 3 L, 8 L and 10 L cylinders, with ±2% certified accuracy. Order online.'));
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('Certified calibration gas by Handyman: build your own gas mixture in 8 L or 10 L aluminium or 40 L steel cylinders, with ±2% certified accuracy. Order online.'));
   document.querySelector('#site-header').replaceWith(createHeader());
   const workflow = element('div', 'shopping-layout container');
   const shopping = element('div', 'shopping-main');

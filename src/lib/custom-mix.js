@@ -88,8 +88,9 @@ export function matchPreset(spec, catalogue) {
   return null;
 }
 
-export function customListPrice(spec) {
-  const VND = CUSTOM_PRICING.cylinderVND[spec.size] + spec.components.reduce((sum, c) => sum + (CUSTOM_PRICING.gasVND[c.gas] ?? 0), 0);
+/** Price of a mixture: one price per cylinder size, whatever the gases (final prices, 2026-12-03). */
+export function customPrice(spec) {
+  const VND = CUSTOM_PRICING.cylinderVND[spec.size];
   return { VND, USD: Math.round(VND / CUSTOM_PRICING.USD_RATE_VND) };
 }
 
@@ -104,12 +105,12 @@ export function buildCustomProduct(spec, imageURL) {
   const composition_vi = formatComposition(components, 'vi');
   return {
     id, barcode: id, internal_reference: id, product_family_id: 'CUSTOM',
-    display_name_en: `Custom calibration gas ${composition_en}, balance ${balanceLabel(clean.balance, clean.balanceText, 'en')}`,
-    display_name_vi: `Khí chuẩn tùy chỉnh ${composition_vi}, nền ${balanceLabel(clean.balance, clean.balanceText, 'vi')}`,
+    display_name_en: `Calibration gas ${composition_en}, balance ${balanceLabel(clean.balance, clean.balanceText, 'en')}`,
+    display_name_vi: `Khí chuẩn ${composition_vi}, nền ${balanceLabel(clean.balance, clean.balanceText, 'vi')}`,
     composition_en, composition_vi,
     cylinder_en: cylinder.name_en, cylinder_vi: cylinder.name_vi,
     dimensions_display: clean.size, edition: 'Refillable cylinder',
-    prices: discounted(customListPrice(clean)), currency: 'VND', unit: 'cylinder',
+    prices: CUSTOM_PRICING.finalPrices ? customPrice(clean) : discounted(customPrice(clean)), currency: 'VND', unit: 'cylinder',
     image_url: imageURL, custom_spec: clean,
   };
 }

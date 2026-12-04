@@ -21,7 +21,7 @@ const FEATURE_CARDS = [
   {
     icon: 'cylinder',
     title: 'Ready-to-use cylinders',
-    body: 'Steel or aluminium cylinders from 3 L to 10 L, BS4 valve.',
+    body: '8 L and 10 L aluminium or 40 L steel cylinders, BS4 valve.',
   },
 ];
 
@@ -94,7 +94,7 @@ export function createSignConstructionSection() {
   visual.src = productProfile.productImage;
   visual.width = 1920;
   visual.height = 1920;
-  visual.alt = t('Handyman calibration gas cylinders: 3 L and 10 L steel, 8 L aluminium');
+  visual.alt = t('Handyman calibration gas cylinders');
   visual.loading = 'lazy';
   visual.decoding = 'async';
 

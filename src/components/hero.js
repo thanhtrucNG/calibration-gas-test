@@ -1,5 +1,5 @@
 import { element, icon } from '../lib/dom.js';
-import { GASES } from '../data/custom-mix.js';
+import { GASES, CYLINDERS } from '../data/custom-mix.js';
 import { language, t } from '../lib/locale.js';
 import { scrollToElement } from '../lib/scroll.js';
 import { productProfile } from '../lib/product-profile.js';
@@ -8,7 +8,8 @@ import { productProfile } from '../lib/product-profile.js';
 // designed navy backdrop and shows the cylinder photo on a light panel instead.
 const HERO_PHOTO = './src/assets/products/calibration-gas/hero.webp';
 // The gas card shows a real mixture from the catalogue, read from the product data.
-const FEATURED_SKU = '23.3.4.1.3286';
+// Example mixture for the hero card (decorative; there are no standard SKUs since 2026-12-03).
+const SAMPLE_MIX = { en: 'O₂ 20.9% · CO 500 ppm · H₂S 50 ppm · CH₄ 3% · CO₂ 2.5%', vi: 'O₂ 20,9% · CO 500 ppm · H₂S 50 ppm · CH₄ 3% · CO₂ 2,5%' };
 
 const FACT_ICONS = {
   flask: '<path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L13.5 9V3"/><path d="M7.5 15h9"/>',
@@ -25,7 +26,7 @@ function factIcon(name) {
 }
 
 function createFacts(products) {
-  const sizes = [...new Set(products.map(product => parseFloat(product.dimensions_display)))].sort((a, b) => a - b);
+  const sizes = CYLINDERS.map(cylinder => parseFloat(cylinder.size));
   const facts = [
     ['flask', `${GASES.length} ${t('gases')}`, t('gases to mix'), `${GASES.length} ${t('gases to mix')}`],
     ['cylinder', `${sizes.join(' · ')} L`, t('cylinder sizes')],
@@ -46,12 +47,11 @@ function createFacts(products) {
 }
 
 function createGasCard(products) {
-  const product = products.find(item => item.id === FEATURED_SKU);
-  if (!product) return null;
+  const composition = SAMPLE_MIX[language] ?? SAMPLE_MIX.en;
   const card = element('dl', 'hero-gas-card');
-  card.setAttribute('aria-label', product[`display_name_${language}`]);
+  card.setAttribute('aria-label', composition);
   // "O₂ 20.9% · CO 500 ppm · …" → one row per gas: name, then concentration.
-  for (const part of product[`composition_${language}`].split(' · ')) {
+  for (const part of composition.split(' · ')) {
     const [gas, ...value] = part.split(' ');
     const row = element('div', 'hero-gas-row');
     row.append(element('dt', '', gas), element('dd', '', value.join(' ')));
@@ -64,7 +64,7 @@ function createStage() {
   const stage = element('figure', 'hero-stage');
   const image = element('img', 'hero-stage-image');
   image.src = productProfile.productImage;
-  image.alt = t('Handyman calibration gas cylinders: 3 L and 10 L steel, 8 L aluminium');
+  image.alt = t('Handyman calibration gas cylinders');
   image.width = 1920;
   image.height = 1920;
   image.loading = 'eager';

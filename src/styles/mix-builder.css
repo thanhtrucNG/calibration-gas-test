@@ -103,3 +103,5 @@
 /* Guidance list under the mixture (2026-12-02) and the custom-mixture feasibility note in step 3. */
 .mix-guidance { margin: 0; padding: 12px 16px 12px 32px; border-radius: var(--radius, 8px); background: var(--surface-muted, #f3f7f9); color: var(--muted); font-size: 14px; line-height: 1.5; display: grid; gap: 4px; }
 .mix-custom-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.mix-limit { margin-left: 8px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.mix-limit.is-full { color: var(--accent-dark); font-weight: 600; }

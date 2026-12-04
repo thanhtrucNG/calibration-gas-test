@@ -17,6 +17,18 @@ Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't
 - The Hyperion "design" step is skipped automatically because each mixture has only one design.
 - Mixtures show as a text list, not picture cards, because they all share one photo.
 
+## Recent changes — 2026-12-03
+
+### No standard mixtures — price by cylinder
+- **All 8 catalogue SKUs archived** in `data-source/calibration-gas.json` (`archived: true`, kept for the record; 23.3.4.1.77, .76 and .3287 on request, the rest because there are no standard mixtures any more). The generator skips archived SKUs, so `products.json` / `families.json` are now empty.
+- **Customers build every mixture.** Sizes: **8 L aluminium 26,460,000 ₫ · 10 L aluminium 42,500,000 ₫ · 40 L carbon steel 48,500,000 ₫** — one price per cylinder whatever the gases. These are **final shown prices** (the −10% is not applied; `CUSTOM_PRICING.finalPrices`). USD = VND ÷ 26,000 (estimate): $1,018 / $1,635 / $1,865.
+- **Limits per cylinder:** up to **10 gases** (hard cap in code; the add list disables at 10) and **total ≤ 100%** (error blocks the order above 100%). Shown live in the builder as "n/10 loại khí · tổng tối đa 100% mỗi bình" and as a red rule bar in the catalogue.
+- **No product codes shown** (step 3 and order rows) until real codes exist.
+- `PRESETS` and `STARTERS` are empty: no standard or suggested-mixture tiles; the tile row is hidden and customers start from "Thêm khí".
+- **GC / refinery gases added (33 in total):** isopentane; new group **Olefin / GC** (ethylene, acetylene, propylene, 1,3-butadiene, 1-butene); new group **Hợp chất lưu huỳnh** (COS, methyl mercaptan, ethyl mercaptan, DMS). AsH₃ (arsine) added to the on-request list. Catalogue gas grid now 3 columns × 2 rows.
+- Hero: sizes fact "8 · 10 · 40 L"; the gas card shows a fixed example mixture. Meta description, image alt and the guidance line updated.
+- Catalogue: the SKU table is replaced by **"Bảng giá theo bình — mọi hỗn hợp"** (3 rows). PDFs rebuilt, one A4 page each.
+
 ## Recent changes — 2026-12-02
 
 ### Gas mixture options (from the 2026-12-02 gas advice)

@@ -12,7 +12,8 @@ export function createOrderRow(product, item, cart, announce, onRemove) {
   const name = getProductName(product, language);
   copy.append(element('strong', 'order-row-name', name),
     element('span', 'order-row-metadata', `${product.dimensions_display} · ${t(product.edition)}`),
-    element('span', 'order-row-impa', productCode(product)));
+    // Custom mixtures have no product code to show (2026-12-03).
+    ...(product.custom_spec ? [] : [element('span', 'order-row-impa', productCode(product))]));
   identity.append(productImage(product), copy);
   const controls = element('div', 'order-row-controls');
   const quantity = createQuantityStepper(product.id, { value: item.quantity, onChange(value, valid) {
@@ -25,7 +26,7 @@ export function createOrderRow(product, item, cart, announce, onRemove) {
     if (stored) quantity.setValue(stored.quantity);
   });
   const subtotal = element('strong', 'order-line-subtotal');
-  const remove = element('button', 'order-remove', t('Remove'));
+  const remove = element('button', 'order-remove', '×'); // X icon; the aria-label below names the action
   remove.type = 'button';
   remove.setAttribute('aria-label', `${t('Remove')}: ${name} · ${product.dimensions_display} · ${t(product.edition)}`);
   remove.addEventListener('click', () => {
