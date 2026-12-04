@@ -3,7 +3,7 @@
 **Reference implementation:** HYPERION Marine Safety Signs (reference repository)
 **Audience:** AI agents and developers building a sales landing page for another Handyman product
 **Status:** Standard v1 — every value in this document is fixed. Where a range is not given, none is allowed.
-**Last updated:** 2026-12-02 — footer redesigned into two columns (§10); footer legal row is now REQUIRED on every product site (§10: company legal name, tax code, Bộ Công Thương badge; needed for payment-provider checks). Previous: 2026-10-03 — footer contacts (§10, §3.3), payment step and methods (§1.1, §12.3), VAT invoice (§12.1), pricing (§12.2), specs catalogue (§12.4), Order Summary list height (§6.5.1, §9 rule 12).
+**Last updated:** 2026-12-04 — **new §16 Configuration flow standard** (horizontal step bar, one step at a time, Back/Next on every step, cart/checkout wording, Inter + Oswald fonts, no redundant boxes); configuration steps may differ per product, the frame stays fixed. It overrides parts of §1.1, §5.1, §6.6, §9.3 and §12.3. Previous: 2026-12-02 — footer redesigned into two columns (§10); footer legal row is now REQUIRED on every product site (§10: company legal name, tax code, Bộ Công Thương badge; needed for payment-provider checks). Previous: 2026-10-03 — footer contacts (§10, §3.3), payment step and methods (§1.1, §12.3), VAT invoice (§12.1), pricing (§12.2), specs catalogue (§12.4), Order Summary list height (§6.5.1, §9 rule 12).
 
 ---
 
@@ -307,6 +307,8 @@ Rules: red is for **one** primary action per view plus thin accent lines — nev
 
 ### 5.1 Font family (max 2 — standard uses 1)
 
+> **Superseded 2026-12-04 by §16.5:** Inter (body) + Oswald capitals (H1/H2), per Brand Guideline v1.1.
+
 | Role | Family | Weights loaded |
 |---|---|---|
 | Everything (UI, headings, body) | **Be Vietnam Pro** | 400, 600, 700 |
@@ -442,6 +444,8 @@ Wrong: `max-height` on the card with a flexible list inside — the list then sh
 Tests (order with ≥ 4 products, Contact & Shipping complete, EN and VI, at 768 / 1024 / 1280 / 1440px): tick and untick the VAT checkbox → list height identical in both states (measure `.summary-content`), card height differs only by the totals rows · with the `ORDER` / `PAY NOW` button shown, the card's bottom edge is still on screen · no page-level horizontal scroll.
 
 ### 6.6 Order steps — one style for every step
+
+> **Superseded 2026-12-04 by §16.2:** steps are shown one at a time under a horizontal step bar, with no card, border or number badge, and a Back / Next row on every step. The type sizes below still apply.
 
 All numbered steps (1 → Payment) are the same component and MUST look identical. No step may carry its own font size, badge size, padding, radius or shadow.
 
@@ -978,3 +982,70 @@ Status after the alignment pass of 2026-09-24.
 | VAT invoice (§12.1) | checkbox under Shipping address; Company + Tax code required while ticked (VN: 10 or 13 digits); kept across reload; all six tests passed in EN and VI | `order-draft.js`, `checkout-store.js`, `order-completion.js`, `checkout.css`, `locale.js` |
 | Order Summary list height (§12.2) | product list keeps one height while the totals area changes; the box grows at its bottom edge (fixed 2026-10-03 after the VAT checkbox made the list jump) | `order-summary.css` |
 | Earlier fixes | smooth section scrolling (§11.1), Payment step uses the shared step styles (§6.6), no "Continue to payment" button, mobile order bar hidden until the first item, compact locked steps | — |
+
+---
+
+## 16. Configuration flow standard (v2, 2026-12-04)
+
+Agreed on the Calibration Gas site. It **overrides** the older rules it names (§1.1 Hero and Shop section, §5.1, §6.6, §9.3, §12.3). Applies to every new product page and to updates of existing ones.
+
+### 16.1 What may differ per product, and what may not
+Products can be configured in different ways, so the **steps in the middle of the flow are per product**. The **frame around them is fixed**, so every Handyman page behaves the same for the customer.
+
+| Per product (decide in the brief) | Fixed on every page |
+|---|---|
+| How many configuration steps, their order, names and content (e.g. Calibration Gas: Size → Mixture → Review; signs: Category → Sign → Design) | Last three stages are always **Review → Shipping & invoice → Payment** (review may be the product's own last config step) |
+| Which choices exist (sizes, gases, materials…) and their limits | Horizontal step bar, one step on screen, Back / Next on every step (§16.2) |
+| Whether ready-made presets exist (only if the business has standard products) | Cart, checkout and payment wording (§16.4) |
+| Step descriptions (one sentence each) | Typography, colours and no-card styling (§16.5) |
+
+The product's data file is the single source for every number shown anywhere (gas count, size count, prices, limits). Never hardcode a count in copy (§16.6).
+
+### 16.2 Step bar and wizard (replaces §6.6 cards and §9.3 "no Next button")
+- **Horizontal step bar** under the configurator heading: one short label per step (1–2 words, e.g. `Dung tích · Hỗn hợp · Kiểm tra · Giao hàng · Thanh toán`).
+  - Active step: red dot with its number, bold label. Done step: navy dot with ✓. Others: outlined dot, muted label.
+  - A step shows ✓ only when it is really done; the review step is done once the cart has ≥1 item.
+  - Locked steps can't be clicked; open steps can (jump back or forward).
+  - Phones: the bar scrolls sideways and keeps the active step in view.
+- **One step on screen at a time.** No step cards: no border, background, shadow or number badge on the step; the bar replaces the badges. Title + one-line description, then content.
+- **Back / Next row at the foot of every step.** Back on every step except the first; Next on every step except Payment (it ends with the pay button).
+  - Next is disabled until the following step unlocks. Its label says what happens next (`TIẾP TỤC`, `KIỂM TRA`, `TIẾP TỤC THANH TOÁN`).
+  - Back goes to the nearest earlier step that is open (skips a step that locked again, e.g. after Reset).
+- **No automatic jumps.** Choosing an option never moves the customer to the next step; only Next, the bar or a cart button does.
+- The cart's `TIẾN HÀNH THANH TOÁN` opens the Shipping step.
+- Implementation: `src/components/purchase-stepper.js` (reads each step's existing `data-state`; writes only `data-progress`).
+
+### 16.3 Configurators that build a product (custom mixtures etc.)
+- Show the limits next to the choice: e.g. `0/10 loại khí · tổng tối đa 100% mỗi bình`; enforce them in code too.
+- Proportion bar: tall bar with two coloured segments (components navy, remainder/balance light blue), a minimum visible sliver for tiny amounts, and a legend with colour keys and bold values. Over the limit: component segment turns red, remainder hidden.
+- One compact advisory block **"Trước khi chọn cấu hình"** with at most 3 bullets. Don't repeat "contact sales" in it; special cases go through the header's `CẦN HỖ TRỢ?`.
+
+### 16.4 Wording (VI / EN)
+| Place | VI | EN |
+|---|---|---|
+| Header nav to the configurator | `CHỌN CẤU HÌNH` | `CONFIGURATION` |
+| Header sales button | `CẦN HỖ TRỢ?` | `NEED SUPPORT?` |
+| Hero catalogue button (opens the PDF in a new tab) | `XEM CATALOGUE` | `VIEW CATALOGUE` |
+| Cart heading / empty text | `GIỎ HÀNG` / `Chưa có cấu hình nào trong giỏ hàng. Chọn … để bắt đầu.` | `CART` / `No configurations have been added to your cart. …` |
+| Cart total | `Tạm tính` | `Subtotal` |
+| Add button / cart button | `THÊM VÀO GIỎ HÀNG` / `TIẾN HÀNH THANH TOÁN` | `ADD TO CART` / `PROCEED TO CHECKOUT` |
+| Shipping step title | `Thông tin giao hàng và xuất hóa đơn` | `Shipping and invoice details` |
+| Pay button | `THANH TOÁN` | `PAY NOW` |
+| Remove item in cart | round `×` button (aria-label "Xóa …") | same |
+- Avoid unsupported claims: "nhiều dung tích", "phù hợp mọi thiết bị", "linh hoạt mọi nhu cầu".
+
+### 16.5 Look
+- **Fonts (Brand Guideline v1.1):** Inter for body, buttons and forms; Oswald capitals (600) for H1/H2. Replaces §5.1's single-font rule. Loaded from Google Fonts on the site and the catalogue.
+- **Hero:** H1 is the SEO sentence (product + use, e.g. "Khí chuẩn cho kiểm tra và hiệu chuẩn máy đo khí"); one short description sentence is allowed (replaces "no paragraph text"). Highlight strip: 2–3 short facts **on one line** (e.g. `30+ loại khí · Hỗn hợp tùy chỉnh`).
+- **No redundant boxes:** inside steps and in the catalogue, no borders or background cards unless they mark something clickable or typed into (option buttons, inputs, quantity box keep theirs).
+- Page ends with the footer; an optional one-line `Cần cấu hình đặc biệt? Liên hệ sales.` may sit above it. No extra "Ready to order?" banner.
+- No loading text in the page HTML; the error message still appears if loading fails.
+
+### 16.6 Data and payment
+- Counts in copy come from data and are rounded down to tens with "+" when the business wants a rounded figure (33 gases → `30+`).
+- Payment methods are set per product in the brief. Calibration Gas: **ZaloPay Gateway only** (card, PayPal, bank transfer hidden from the list but still in the checkout code).
+
+### 16.7 Catalogue PDF
+- One A4 page per language, rebuilt with `node scripts/build-catalogue.mjs` after any change to prices, gases or wording.
+- Brand colours and fonts; no separating lines, no border boxes, no white panels on the Paper background. Long headings wrap inside their area, never over a photo.
+- Contacts only in the catalogue footer; the full legal footer is for the website.

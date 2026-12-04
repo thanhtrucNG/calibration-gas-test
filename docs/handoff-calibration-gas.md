@@ -11,11 +11,21 @@ Built from the Hyperion reference (`Downloads/hyperion-imo-signs`) following `do
 - **No IMPA codes.** Order rows show the product code; the purchase card shows the cylinder.
 - All **8 SKUs** from `Calibration Gas.xlsx` are on sale.
 
-## Order flow
-Steps: 1 Mixture (all 5) → 2 Cylinder size (3 L / 8 L / 10 L; sizes that don't fit the mixture are disabled) → 3 Cylinder basis (a single value, filled in automatically) + Add to order → 4 Contact & Shipping → 5 Payment.
-- **No category step** (at your request, since there are only 8 SKUs). The data has one category, "Calibration gas". `product-configurator.js` skips the category step whenever `taxonomy.json` has a single group, and numbers the steps from 1. This deviates from template §1.1, where step 1 is always "Choose a product category".
-- The Hyperion "design" step is skipped automatically because each mixture has only one design.
-- Mixtures show as a text list, not picture cards, because they all share one photo.
+## Order flow (current, 2026-12-04)
+Follows template §16. Horizontal step bar **Dung tích → Hỗn hợp → Kiểm tra → Giao hàng → Thanh toán**; one step on screen, Back / Next on every step, no automatic jumps.
+1. **Cylinder size:** 8 L aluminium, 10 L aluminium or 40 L carbon steel; no prices on the cards.
+2. **Mixture:** up to 10 gases, total ≤ 100%, balance gas N₂ / air / zero air / Ar / He / H₂. Two-colour proportion bar with legend; one advisory block "Trước khi chọn cấu hình".
+3. **Review:** product name, cylinder, unit price, quantity, `THÊM VÀO GIỎ HÀNG`. Shows ✓ once the cart has an item.
+4. **Shipping & invoice** (VAT invoice optional). 5. **Payment:** ZaloPay Gateway only.
+
+## Recent changes — 2026-12-04
+- **Wording spec applied** (header `CHỌN CẤU HÌNH` / `CẦN HỖ TRỢ?`, SEO H1, hero description, cart/checkout labels). English labels come from an `en` override map in `src/lib/locale.js`.
+- **Hero highlights:** `30+ loại khí · Hỗn hợp tùy chỉnh` on one line; the count comes from `GASES` (rounded down to tens). `XEM CATALOGUE` opens the PDF in a new tab.
+- **Wizard:** `src/components/purchase-stepper.js` (bar + one-step view + Back/Next); step cards and badges removed; checkout steps 4–5 have no card.
+- **Payment:** only `ZaloPay Gateway` listed (`order-completion.js` METHODS); other methods remain in the checkout code.
+- **Fonts:** Inter + Oswald (Brand Guideline v1.1) on the site, via Google Fonts in `index.html`.
+- **Removed:** "Đã chọn được cấu hình?" banner (only the one-line sales link above the footer stays), loading text "Đang tải danh mục…".
+- **Catalogue:** no separating lines, borders or white panels; hero heading wraps; PDFs rebuilt (EN + VI, one page each).
 
 ## Recent changes — 2026-12-03
 
